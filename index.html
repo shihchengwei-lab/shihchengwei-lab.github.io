@@ -22,8 +22,8 @@
     <p class="eyebrow">Open-source review portfolio</p>
     <h1>I used Codex to review 200 <span>open-source PRs.</span></h1>
     <p class="intro">Codex reads the diff and the surrounding code, writes and runs focused tests when needed, and drafts review comments. It also recommends whether to post. I read the evidence and the draft, then decide whether the finding is worth a maintainer’s time. If the draft says a user loses data but the test only shows an internal state change, I ask for a test that shows what the user sees, or narrow the claim.</p>
-    <p class="intro">I posted comments on 52 of the 200 PRs. On 32 of those 52, a PR author or maintainer confirmed a concern or acted on it. I left no public comment on the other 148 PRs.</p>
-    <div class="hero-actions"><a class="button" href="#reviews">Browse all 200 reviews</a><span class="availability">Taiwan · Open to async, part-time work</span></div>
+    <p class="intro">Authors or maintainers confirmed a concern or acted on it in 32 of the 52 PRs where I commented.</p>
+    <div class="hero-actions"><a class="button" href="#cases">Read the five selected cases</a><span class="availability">Taiwan · Open to async, part-time work</span></div>
     <div class="stats" aria-label="Review outcome summary">
       <div><strong>200</strong><p>Pull requests reviewed</p></div>
       <div><strong>52</strong><p>PRs with public feedback</p></div>
@@ -45,9 +45,19 @@
           <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix · #20895</a>
         </div>
       </article>
+      <article class="case">
+        <p class="eyebrow">Apache Felix · Service cleanup</p>
+        <h3>My test missed the event that released the service.</h3>
+        <p>I reported a possible leak after a test delivered a late <code>ADDED</code> event during shutdown. The author tested that timing with the real service tracker. It also sent a matching <code>REMOVED</code> event, which released the service. I acknowledged the missing event in the thread and closed the review.</p>
+        <div class="case-links">
+          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My comment · #606</a>
+          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests · #606</a>
+          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up · #606</a>
+        </div>
+      </article>
       <article class="case" id="dify" aria-labelledby="dify-title">
         <p class="eyebrow">Dify · Queue reliability</p>
-        <h3 id="dify-title">A job could arrive just after the last worker left.</h3>
+        <h3 id="dify-title">A queued job could be left without a worker.</h3>
         <p>This finding came from tracing the code. A worker could see an empty queue and leave just as a new job arrived. In a second sequence, a worker whose claim had expired could clear its successor’s claim. The author confirmed both as merge blockers. The PR closed without merging.</p>
         <div class="case-links">
           <a href="https://github.com/langgenius/dify/pull/46310#issuecomment-6981994924">My comment · #46310</a>
@@ -73,16 +83,7 @@
           <a href="https://github.com/Effect-TS/effect/commit/bb42e60d9beff09e4f2790effc592b8e1f14316a">Type fix and tests</a>
         </div>
       </article>
-      <article class="case">
-        <p class="eyebrow">Apache Felix · Service cleanup</p>
-        <h3>My test missed the event that released the service.</h3>
-        <p>I reported a possible leak after a test delivered a late <code>ADDED</code> event during shutdown. The author tested that timing with the real service tracker. It also sent a matching <code>REMOVED</code> event, which released the service. I acknowledged the missing event in the thread and closed the review.</p>
-        <div class="case-links">
-          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My comment · #606</a>
-          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests · #606</a>
-          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up · #606</a>
-        </div>
-      </article>
+
     </div>
   </section>
   <section class="section" id="reviews" aria-labelledby="review-title" tabindex="-1">
