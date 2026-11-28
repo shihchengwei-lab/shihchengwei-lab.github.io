@@ -54,6 +54,7 @@
   .eyebrow { color: var(--muted); font-size: .78rem; letter-spacing: .085em; text-transform: uppercase; }
   h1 { margin: .48rem 0 .62rem; font-size: clamp(1.9rem, 1.25rem + 2.3vw, 2.55rem); line-height: 1.12; }
   .intro { color: var(--muted); }
+  .intro + .intro { margin-top: .55rem; }
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
@@ -154,7 +155,6 @@
   .scope { margin-block: 2.4rem 1.8rem; }
   .scope h2 { font-size: 1.1rem; margin-bottom: .35rem; }
   .scope p { color: var(--muted); font-size: .9rem; }
-  .scope p + p { margin-top: .55rem; }
   footer .wrap {
     display: flex;
     flex-wrap: wrap;

@@ -20,8 +20,9 @@
       <nav aria-label="Page navigation"><a href="#cases">Selected cases</a><a href="#reviews">All reviews</a></nav>
     </div>
     <p class="eyebrow">Open-source review portfolio</p>
-    <h1>I reviewed 200 <span>open-source PRs.</span></h1>
-    <p class="intro">I use AI-assisted review to check what happens at the edges of task queues, query engines, and typed APIs. Here is what I reported and how maintainers responded.</p>
+    <h1>I used Codex to review 200 <span>open-source PRs.</span></h1>
+    <p class="intro">Codex reads the diff and the surrounding code, writes and runs focused tests when needed, and drafts review comments. It also recommends whether to post. I read the evidence and the draft, then decide whether the finding is worth a maintainer’s time. If the draft says a user loses data but the test only shows an internal state change, I ask for a test that shows what the user sees, or narrow the claim.</p>
+    <p class="intro">I posted comments on 52 of the 200 PRs. On 32 of those 52, a PR author or maintainer confirmed a concern or acted on it. I left no public comment on the other 148 PRs.</p>
     <div class="hero-actions"><a class="button" href="#reviews">Browse all 200 reviews</a><span class="availability">Taiwan · Open to async, part-time work</span></div>
     <div class="stats" aria-label="Review outcome summary">
       <div><strong>200</strong><p>Pull requests reviewed</p></div>
@@ -33,51 +34,51 @@
 <main class="wrap" id="main" tabindex="-1">
   <section class="section" id="cases" aria-labelledby="cases-title" tabindex="-1">
     <p class="eyebrow">Selected cases</p>
-    <h2 id="cases-title">What happened after my review</h2>
+    <h2 id="cases-title">What happened after I commented</h2>
     <div class="cases">
       <article class="case">
         <p class="eyebrow">Apache Hudi · Duplicate records</p>
         <h3>Two rows with the same key passed the duplicate check.</h3>
-        <p>I tried inserting two rows with the key <code>(8, NULL)</code> into an empty table. The duplicate check skipped both, and the writer saved both. After the fix, a project member reran my SQL. The write reported a duplicate key and the table stayed empty.</p>
+        <p>A SQL <code>MERGE</code> into an empty table inserted two rows with the key <code>(8, NULL)</code>. The duplicate check skipped both rows, and the writer saved both. After the fix, a project member reran the exact SQL from my comment. The write raised a duplicate-key error and the table stayed empty.</p>
         <div class="case-links">
-          <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">My review · #20895</a>
+          <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">My comment · #20895</a>
           <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix · #20895</a>
         </div>
       </article>
       <article class="case" id="dify" aria-labelledby="dify-title">
         <p class="eyebrow">Dify · Queue reliability</p>
         <h3 id="dify-title">A job could arrive just after the last worker left.</h3>
-        <p>I traced two ways the handoff could fail. A worker could find the queue empty just before another job arrived, leaving nobody to pick it up. A worker whose claim had expired could also erase its successor’s claim. The author confirmed both blockers. The PR closed without merging.</p>
+        <p>This finding came from tracing the code. A worker could see an empty queue and leave just as a new job arrived. In a second sequence, a worker whose claim had expired could clear its successor’s claim. The author confirmed both as merge blockers. The PR closed without merging.</p>
         <div class="case-links">
-          <a href="https://github.com/langgenius/dify/pull/46310#issuecomment-6981994924">My review · #46310</a>
+          <a href="https://github.com/langgenius/dify/pull/46310#issuecomment-6981994924">My comment · #46310</a>
           <a href="https://github.com/langgenius/dify/pull/46310#issuecomment-6992254631">Author’s response · #46310</a>
         </div>
       </article>
       <article class="case">
         <p class="eyebrow">Apache Iceberg Go · Write retries</p>
-        <h3>The write succeeded. The client reported failure.</h3>
-        <p>My test server saved the change and dropped the connection before replying. The client retried after the one-second retry window had closed and reported a failed write. The author changed the client to recheck the deadline and report an unknown outcome when the window expires.</p>
+        <h3>The server saved the write. The client reported failure.</h3>
+        <p>The test server applied the write, then dropped the connection before replying. The client retried after its one-second retry window had expired and reported that the write had failed. The author changed the client to recheck the deadline before retrying. Once the window expires, it reports that the outcome is unknown.</p>
         <div class="case-links">
-          <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7106623743">My review · #2679</a>
-          <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7136908103">Author’s response · #2679</a>
+          <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7106623743">My comment · #2679</a>
+          <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7136908103">Author’s fix and tests · #2679</a>
         </div>
       </article>
       <article class="case">
         <p class="eyebrow">Effect · TypeScript error handling</p>
-        <h3>A quota error disappeared from the type and still reached the caller.</h3>
-        <p>I left out an optional quota-error handler and supplied no fallback. TypeScript inferred <code>undefined</code> for the error type. At runtime the operation failed with the original <code>AiError</code>. The author confirmed the gap, and the updated type now includes that error.</p>
+        <h3>TypeScript lost track of an error the caller could still receive.</h3>
+        <p>The test omitted an optional quota-error handler and supplied no fallback. TypeScript inferred <code>undefined</code> for the error type. At runtime, the operation failed with the original <code>AiError</code>. The author confirmed the missing case, and the fix keeps <code>AiError</code> in the inferred type.</p>
         <div class="case-links">
-          <a href="https://github.com/Effect-TS/effect/pull/10802#issuecomment-7058087237">My review · #10802</a>
+          <a href="https://github.com/Effect-TS/effect/pull/10802#issuecomment-7058087237">My comment · #10802</a>
           <a href="https://github.com/Effect-TS/effect/pull/10802#issuecomment-7059476473">Author’s response · #10802</a>
           <a href="https://github.com/Effect-TS/effect/commit/bb42e60d9beff09e4f2790effc592b8e1f14316a">Type fix and tests</a>
         </div>
       </article>
       <article class="case">
         <p class="eyebrow">Apache Felix · Service cleanup</p>
-        <h3>The real service tracker released a resource my test held open.</h3>
-        <p>My test delivered a late notification during shutdown, and a service stayed in use. The author tested the same timing with the real tracker. It also sent a matching removal notification, which released the service. I acknowledged the event my test had missed.</p>
+        <h3>My test missed the event that released the service.</h3>
+        <p>I reported a possible leak after a test delivered a late <code>ADDED</code> event during shutdown. The author tested that timing with the real service tracker. It also sent a matching <code>REMOVED</code> event, which released the service. I acknowledged the missing event in the thread and closed the review.</p>
         <div class="case-links">
-          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My review · #606</a>
+          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My comment · #606</a>
           <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests · #606</a>
           <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up · #606</a>
         </div>
@@ -87,7 +88,7 @@
   <section class="section" id="reviews" aria-labelledby="review-title" tabindex="-1">
     <p class="eyebrow">November 28, 2026 snapshot</p>
     <h2 id="review-title">All 200 reviews</h2>
-    <p class="section-intro">Every row links to the original GitHub PR. Where I left public feedback, the review comment has its own link.</p>
+    <p class="section-intro">Each row links to one PR and, where I commented, to the original discussion.</p>
     <div class="legend" aria-label="Outcome counts">
       <span class="status confirmed"><b>32</b> confirmed or acted on</span>
       <span class="status pending"><b>13</b> follow-up pending</span>
@@ -1124,11 +1125,8 @@
     </div>
   </section>
   <section class="scope" aria-labelledby="scope-title">
-    <h2 id="scope-title">How I counted the reviews</h2>
-    <div>
-      <p>Each primary PR counts once. The total excludes follow-up changes and standalone issues. Outcomes describe the review itself. A PR can stay open after the review is closed. Confirmed or acted on includes cases where an author or maintainer verified the concern, changed code or tests, or documented a limitation.</p>
-      <p>I use AI to explore code paths and check claims against the source. I run focused tests in isolation where practical and send feedback when I have a specific point the author can check.</p>
-    </div>
+    <h2 id="scope-title">How to read the index</h2>
+    <p>I count each primary PR once and exclude follow-up PRs and standalone issues. “Confirmed or acted on” includes fixes, test changes, and decisions to document a limitation. A review can be closed while the PR is still open.</p>
   </section>
 </main>
 <footer>
