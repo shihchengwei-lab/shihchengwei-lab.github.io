@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="description" content="200 open-source pull request reviews by shihchengwei-lab, with six selected cases and links to the original evidence.">
+<meta name="description" content="200 open-source pull request reviews by shihchengwei-lab, with five selected cases and links to the original evidence.">
 <title>200 Open-Source PR Reviews | shihchengwei-lab</title>
 <link rel="stylesheet" href="./site.css">
 </head>
@@ -33,8 +33,17 @@
 <main class="wrap" id="main" tabindex="-1">
   <section class="section" id="cases" aria-labelledby="cases-title" tabindex="-1">
     <p class="eyebrow">Selected cases</p>
-    <h2 id="cases-title">What the authors did next</h2>
+    <h2 id="cases-title">What happened after my review</h2>
     <div class="cases">
+      <article class="case">
+        <p class="eyebrow">Apache Hudi · Duplicate records</p>
+        <h3>Two rows with the same key passed the duplicate check.</h3>
+        <p>I tried inserting two rows with the key <code>(8, NULL)</code> into an empty table. The duplicate check skipped both, and the writer saved both. After the fix, a project member reran my SQL. The write reported a duplicate key and the table stayed empty.</p>
+        <div class="case-links">
+          <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">My review · #20895</a>
+          <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix · #20895</a>
+        </div>
+      </article>
       <article class="case" id="dify" aria-labelledby="dify-title">
         <p class="eyebrow">Dify · Queue reliability</p>
         <h3 id="dify-title">A job could arrive just after the last worker left.</h3>
@@ -45,34 +54,33 @@
         </div>
       </article>
       <article class="case">
-        <p class="eyebrow">Apache DataFusion · Query ordering</p>
-        <h3>Two rows were enough to show a missing sort.</h3>
-        <p>My two-row CSV sorted to <code>1, 2</code> before the patch. With the same query, the patch skipped the sort and returned <code>2, 1</code>. The author reproduced it, showed that the underlying bug already existed on <code>main</code>, and opened a separate fix.</p>
-        <a href="https://github.com/apache/datafusion/pull/27597#issuecomment-7049002958">Author’s response · #27597</a>
-      </article>
-      <article class="case">
         <p class="eyebrow">Apache Iceberg Go · Write retries</p>
         <h3>The write succeeded. The client reported failure.</h3>
         <p>My test server saved the change and dropped the connection before replying. The client retried after the one-second retry window had closed and reported a failed write. The author changed the client to recheck the deadline and report an unknown outcome when the window expires.</p>
-        <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7136908103">Author’s response · #2679</a>
+        <div class="case-links">
+          <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7106623743">My review · #2679</a>
+          <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7136908103">Author’s response · #2679</a>
+        </div>
       </article>
       <article class="case">
-        <p class="eyebrow">Apache Flink · Saved query plans</p>
-        <h3>The same query failed only after I saved and reloaded its plan.</h3>
-        <p>Calling <code>UNIX_TIMESTAMP(ts)</code> worked directly. When Flink loaded the saved plan, it picked the version of the function that takes no arguments. The job failed before it started. The author confirmed the cause and proposed a separate fix.</p>
-        <a href="https://github.com/apache/flink/pull/30080#issuecomment-7151901415">Author’s response · #30080</a>
+        <p class="eyebrow">Effect · TypeScript error handling</p>
+        <h3>A quota error disappeared from the type and still reached the caller.</h3>
+        <p>I left out an optional quota-error handler and supplied no fallback. TypeScript inferred <code>undefined</code> for the error type. At runtime the operation failed with the original <code>AiError</code>. The author confirmed the gap, and the updated type now includes that error.</p>
+        <div class="case-links">
+          <a href="https://github.com/Effect-TS/effect/pull/10802#issuecomment-7058087237">My review · #10802</a>
+          <a href="https://github.com/Effect-TS/effect/pull/10802#issuecomment-7059476473">Author’s response · #10802</a>
+          <a href="https://github.com/Effect-TS/effect/commit/bb42e60d9beff09e4f2790effc592b8e1f14316a">Type fix and tests</a>
+        </div>
       </article>
       <article class="case">
-        <p class="eyebrow">Apache Spark · SQL diagnostics</p>
-        <h3>The parser had the right position and drew the arrow on the wrong line.</h3>
-        <p>I put a newline in one parameter and an invalid value in the next. The parser located <code>:second</code> in my original SQL but drew the arrow on the expanded query. Through <code>spark.sql</code>, the whole query was underlined. The author fixed both paths and added tests.</p>
-        <a href="https://github.com/apache/spark/pull/60724#issuecomment-7112147391">Author’s response · #60724</a>
-      </article>
-      <article class="case">
-        <p class="eyebrow">ClickHouse · Query correctness</p>
-        <h3>Three trailing zeros could hide a matching row.</h3>
-        <p>I traced how the same timestamp could end in <code>.123</code> in the query and <code>.123000</code> in the index. The author confirmed that the index could skip a match, changed the query to scan those rows when the formats differ, and added a regression test.</p>
-        <a href="https://github.com/ClickHouse/ClickHouse/pull/133245#issuecomment-7063928589">Author’s response · #133245</a>
+        <p class="eyebrow">Apache Felix · Service cleanup</p>
+        <h3>The real service tracker released a resource my test held open.</h3>
+        <p>My test delivered a late notification during shutdown, and a service stayed in use. The author tested the same timing with the real tracker. It also sent a matching removal notification, which released the service. I acknowledged the event my test had missed.</p>
+        <div class="case-links">
+          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My review · #606</a>
+          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests · #606</a>
+          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up · #606</a>
+        </div>
       </article>
     </div>
   </section>
@@ -88,7 +96,7 @@
     </div>
     <div class="directory">
       <form role="search" id="filters" aria-label="Filter the review index" hidden>
-        <label>Find a PR<input id="query" type="search" placeholder="Example: Dify or #46310" autocomplete="off" aria-keyshortcuts="/"></label>
+        <label>Find a PR<input id="query" type="search" placeholder="Project, #number, or PR URL" autocomplete="off" aria-keyshortcuts="/"></label>
         <label>Project<select id="project"><option value="">All projects</option></select></label>
         <label>Outcome<select id="outcome"><option value="">All outcomes</option><option value="confirmed">Confirmed or acted on</option><option value="pending">Follow-up pending</option><option value="closed">Closed, unconfirmed</option><option value="quiet">No comment</option></select></label>
         <button type="reset">Clear filters</button>
@@ -1157,13 +1165,15 @@
   let quietOpenBeforeFiltering = null;
 
   function updateResults() {
-    const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const search = query.value.toLowerCase().trim();
+    const prPath = search.match(/^(?:https?:\/\/)?github\.com(\/[^/?#\s]+\/[^/?#\s]+\/pull\/\d+)(?:[/?#]\S*)?$/)?.[1];
+    const terms = search.split(/\s+/).filter(Boolean);
     let commentedMatches = 0;
     let quietMatches = 0;
     for (const review of reviews) {
       const matches = (!project.value || review.project === project.value) &&
         (!outcome.value || review.status === outcome.value) &&
-        terms.every(term => review.search.includes(term));
+        (prPath ? review.link.pathname.toLowerCase() === prPath : terms.every(term => review.search.includes(term)));
       review.row.hidden = !matches;
       if (!matches) continue;
       if (review.status === "quiet") quietMatches += 1;
