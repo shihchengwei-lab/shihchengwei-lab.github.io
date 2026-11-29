@@ -54,7 +54,7 @@
   .eyebrow { color: var(--muted); font-size: .78rem; letter-spacing: .085em; text-transform: uppercase; }
   h1 { margin: .48rem 0 .62rem; font-size: clamp(1.9rem, 1.25rem + 2.3vw, 2.55rem); line-height: 1.12; }
   .intro { color: var(--muted); }
-  .intro + .intro { margin-top: .55rem; }
+  .intro + .intro, .section-intro + .section-intro { margin-top: .55rem; }
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
@@ -73,6 +73,7 @@
     border-block: 1px solid var(--rule);
   }
   .stats strong { display: block; font-size: 1.52rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .stats strong small { font-size: .55em; }
   .stats p { color: var(--muted); font-size: .78rem; margin-top: .16rem; }
 
   .section { margin-top: 2.6rem; }
@@ -81,16 +82,6 @@
   .review-patterns p { color: var(--muted); font-size: .93rem; }
   .review-patterns p + p { margin-top: .6rem; }
   .review-patterns h3 { margin: 1rem 0 .25rem; font-size: 1.07rem; }
-  .pattern-chart { margin: 1.1rem 0; padding: .85rem 1rem; background: var(--surface); }
-  .pattern-chart figcaption { font-weight: 700; line-height: 1.35; }
-  .pattern-chart dl { margin: .65rem 0 0; }
-  .pattern-chart dt { font-size: .88rem; line-height: 1.4; }
-  .pattern-chart dd { margin: 0 0 .55rem; display: grid; grid-template-columns: 1fr 1ch; align-items: center; gap: .65rem; font: 700 .9rem/1.4 var(--mono); }
-  .pattern-chart dd:last-child { margin-bottom: 0; }
-  .pattern-chart meter { appearance: none; width: 100%; height: .45rem; border: 0; background: var(--rule); }
-  .pattern-chart meter::-webkit-meter-bar { height: 100%; border: 0; border-radius: 0; background: var(--rule); }
-  .pattern-chart meter::-webkit-meter-optimum-value { background: var(--ink); }
-  .pattern-chart meter::-moz-meter-bar { background: var(--ink); }
   .cases { margin-top: .9rem; }
   .case { border-top: 1px solid var(--rule); padding-block: .75rem .85rem; }
   .case:last-child { border-bottom: 1px solid var(--rule); }
@@ -165,10 +156,8 @@
   .quiet-reviews { border-top: 1px solid var(--rule); }
   .quiet-reviews summary { padding: .6rem 0; cursor: pointer; font-size: .86rem; font-weight: 700; }
   .quiet-reviews summary:hover { text-decoration: underline; text-underline-offset: .2em; }
-  .scope { margin-block: 2.4rem 1.8rem; }
-  .scope h2 { font-size: 1.1rem; margin-bottom: .35rem; }
-  .scope p { color: var(--muted); font-size: .9rem; }
   footer .wrap {
+    margin-top: 1.8rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
