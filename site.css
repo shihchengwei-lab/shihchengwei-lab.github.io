@@ -78,6 +78,19 @@
   .section { margin-top: 2.6rem; }
   .section h2 { margin: .26rem 0 .55rem; font-size: 1.5rem; }
   .section-intro { color: var(--muted); font-size: .93rem; }
+  .review-patterns p { color: var(--muted); font-size: .93rem; }
+  .review-patterns p + p { margin-top: .6rem; }
+  .review-patterns h3 { margin: 1rem 0 .25rem; font-size: 1.07rem; }
+  .pattern-chart { margin: 1.1rem 0; padding: .85rem 1rem; background: var(--surface); }
+  .pattern-chart figcaption { font-weight: 700; line-height: 1.35; }
+  .pattern-chart dl { margin: .65rem 0 0; }
+  .pattern-chart dt { font-size: .88rem; line-height: 1.4; }
+  .pattern-chart dd { margin: 0 0 .55rem; display: grid; grid-template-columns: 1fr 1ch; align-items: center; gap: .65rem; font: 700 .9rem/1.4 var(--mono); }
+  .pattern-chart dd:last-child { margin-bottom: 0; }
+  .pattern-chart meter { appearance: none; width: 100%; height: .45rem; border: 0; background: var(--rule); }
+  .pattern-chart meter::-webkit-meter-bar { height: 100%; border: 0; border-radius: 0; background: var(--rule); }
+  .pattern-chart meter::-webkit-meter-optimum-value { background: var(--ink); }
+  .pattern-chart meter::-moz-meter-bar { background: var(--ink); }
   .cases { margin-top: .9rem; }
   .case { border-top: 1px solid var(--rule); padding-block: .75rem .85rem; }
   .case:last-child { border-bottom: 1px solid var(--rule); }
