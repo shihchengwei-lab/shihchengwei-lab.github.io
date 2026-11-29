@@ -22,12 +22,12 @@
     <p class="eyebrow">Open-source review portfolio</p>
     <h1>I used Codex to review 200 <span>open-source PRs.</span></h1>
     <p class="intro">Codex reads the diff and the surrounding code, writes and runs focused tests when needed, and drafts review comments. It also recommends whether to post. I read the evidence and the draft, then decide whether the finding is worth a maintainer’s time. If the draft says a user loses data but the test only shows an internal state change, I ask for a test that shows what the user sees, or narrow the claim.</p>
-    <p class="intro">Authors or maintainers confirmed a concern or acted on it in 32 of the 52 PRs where I commented.</p>
+    <p class="intro">Authors or maintainers confirmed a concern or acted on it in 33 of the 52 PRs where I commented.</p>
     <div class="hero-actions"><a class="button" href="#cases">Read the five selected cases</a><span class="availability">Taiwan · Open to async, part-time work</span></div>
     <div class="stats" aria-label="Review outcome summary">
       <div><strong>200</strong><p>Pull requests reviewed</p></div>
       <div><strong>52</strong><p>PRs with public feedback</p></div>
-      <div><strong>32</strong><p>Confirmed or acted on</p></div>
+      <div><strong>33</strong><p>Confirmed or acted on</p></div>
     </div>
   </div>
 </header>
@@ -91,12 +91,12 @@
     <p class="section-intro">I built arc9, an open-source review tool for Codex. I give it a question about a proposed change and the code needed to answer it. In a separate read-only session, it traces whether the failure can happen and flags what still needs testing. <a href="https://github.com/shihchengwei-lab/arc-9">See the review rules and examples on GitHub</a>.</p>
   </section>
   <section class="section" id="reviews" aria-labelledby="review-title" tabindex="-1">
-    <p class="eyebrow">November 28, 2026 snapshot</p>
+    <p class="eyebrow">November 29, 2026 snapshot</p>
     <h2 id="review-title">All 200 reviews</h2>
     <p class="section-intro">Each row links to one PR and, where I commented, to the original discussion.</p>
     <div class="legend" aria-label="Outcome counts">
-      <span class="status confirmed"><b>32</b> confirmed or acted on</span>
-      <span class="status pending"><b>13</b> follow-up pending</span>
+      <span class="status confirmed"><b>33</b> confirmed or acted on</span>
+      <span class="status pending"><b>12</b> follow-up pending</span>
       <span class="status closed"><b>7</b> closed, unconfirmed</span>
       <span class="status quiet"><b>148</b> no comment</span>
     </div>
@@ -276,6 +276,11 @@
   <td><span class="status confirmed">Confirmed or acted on</span></td>
   <td><a href="https://github.com/apache/datafusion/pull/27772#issuecomment-7207338390" aria-label="Review comment on Apache DataFusion #27772">Review comment</a></td>
 </tr>
+<tr data-project="apache/pinot" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/apache/pinot/pull/20389">Pinot <span>#20389</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/apache/pinot/pull/20389#issuecomment-7218853362" aria-label="Review comment on Pinot #20389">Review comment</a></td>
+</tr>
 <tr data-project="apache/calcite" data-status="pending">
   <td><a class="pr" href="https://github.com/apache/calcite/pull/5435">Apache Calcite <span>#5435</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
@@ -316,11 +321,6 @@
   <td><span class="status pending">Follow-up pending</span></td>
   <td><a href="https://github.com/ruby/ruby/pull/20248#issuecomment-7239705987" aria-label="Review comment on Ruby #20248">Review comment</a></td>
 </tr>
-<tr data-project="xtls/xray-core" data-status="pending">
-  <td><a class="pr" href="https://github.com/XTLS/Xray-core/pull/7511">Xray-core <span>#7511</span></a></td>
-  <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/XTLS/Xray-core/pull/7511#issuecomment-7239150772" aria-label="Review comment on Xray-core #7511">Review comment</a></td>
-</tr>
 <tr data-project="apache/datafusion" data-status="pending">
   <td><a class="pr" href="https://github.com/apache/datafusion/pull/27796">Apache DataFusion <span>#27796</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
@@ -341,6 +341,11 @@
   <td><span class="status pending">Follow-up pending</span></td>
   <td><a href="https://github.com/go-git/go-git/pull/2658#issuecomment-7207766815" aria-label="Review comment on go-git #2658">Review comment</a></td>
 </tr>
+<tr data-project="xtls/xray-core" data-status="closed">
+  <td><a class="pr" href="https://github.com/XTLS/Xray-core/pull/7511">Xray-core <span>#7511</span></a></td>
+  <td><span class="status closed">Closed, unconfirmed</span></td>
+  <td><a href="https://github.com/XTLS/Xray-core/pull/7511#issuecomment-7239150772" aria-label="Review comment on Xray-core #7511">Review comment</a></td>
+</tr>
 <tr data-project="apache/kafka" data-status="closed">
   <td><a class="pr" href="https://github.com/apache/kafka/pull/24324">Apache Kafka <span>#24324</span></a></td>
   <td><span class="status closed">Closed, unconfirmed</span></td>
@@ -355,11 +360,6 @@
   <td><a class="pr" href="https://github.com/temporalio/temporal/pull/13245">Temporal <span>#13245</span></a></td>
   <td><span class="status closed">Closed, unconfirmed</span></td>
   <td><a href="https://github.com/temporalio/temporal/pull/13245#issuecomment-7130945988" aria-label="Review comment on Temporal #13245">Review comment</a></td>
-</tr>
-<tr data-project="apache/pinot" data-status="closed">
-  <td><a class="pr" href="https://github.com/apache/pinot/pull/20389">Pinot <span>#20389</span></a></td>
-  <td><span class="status closed">Closed, unconfirmed</span></td>
-  <td><a href="https://github.com/apache/pinot/pull/20389#issuecomment-7218853362" aria-label="Review comment on Pinot #20389">Review comment</a></td>
 </tr>
 <tr data-project="apache/solr" data-status="closed">
   <td><a class="pr" href="https://github.com/apache/solr/pull/5391">Solr <span>#5391</span></a></td>
