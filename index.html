@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
 <meta name="description" content="200 open-source pull request reviews by shihchengwei-lab, with five selected cases and links to the original evidence.">
 <title>200 Open-Source PR Reviews | shihchengwei-lab</title>
+<link rel="canonical" href="https://shihchengwei-lab.github.io/">
 <link rel="stylesheet" href="./site.css">
 </head>
 <body>
@@ -89,7 +90,7 @@
   <section class="section review-patterns" id="patterns" aria-labelledby="patterns-title">
     <h2 id="patterns-title">Three ways a passing test can miss a bug</h2>
     <p><code>[7, 7]</code> and <code>[7, NULL]</code> both have a Parquet minimum and maximum of <code>7</code>. Can a reader skip either file for <code>WHERE amount IS NULL</code>? Only the first. Parquet bounds describe non-null values. In Iceberg Go, the reader used those bounds to skip the second file too. A test with <code>[7, 7]</code> passes; changing one value to <code>NULL</code> exposes the missing row. <a href="https://github.com/apache/iceberg-go/pull/2729#issuecomment-7235193123">Iceberg Go review</a></p>
-    <p>That was one of 33 PRs where maintainers confirmed a concern or acted on it. Three patterns recurred across projects.</p>
+    <p>That was one of 34 PRs where maintainers confirmed a concern or acted on it. Three patterns recurred across projects.</p>
     <figure class="pattern-chart">
       <figcaption>Repositories represented in 12 selected PRs</figcaption>
       <dl>
