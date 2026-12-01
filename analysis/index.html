@@ -6,8 +6,8 @@
 <link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Examples from open-source reviews where passing tests missed a bug, and how I use arc9 to investigate a finding.">
-<title>Three ways a passing test can miss a bug | Technical analysis | shihchengwei-lab</title>
+<meta name="description" content="What 200 open-source PR reviews with Codex taught me about test doubles, cleanup, and choosing the right baseline.">
+<title>What my failing test left out | AI-assisted code review</title>
 <link rel="canonical" href="https://shihchengwei-lab.github.io/analysis/">
 <link rel="stylesheet" href="../site.css">
 </head>
@@ -18,9 +18,35 @@
   <nav aria-label="Portfolio navigation"><a id="portfolio-link" href="../#patterns">Back to portfolio</a></nav>
 </header>
 <main class="wrap" id="main" tabindex="-1">
-  <section class="review-patterns" id="patterns" aria-labelledby="patterns-title">
-    <p class="eyebrow">Technical analysis</p>
-    <h1 id="patterns-title">Three ways a passing test can miss a bug</h1>
+  <article class="review-essay" id="patterns" aria-labelledby="patterns-title">
+    <p class="eyebrow">Field notes from 200 PR reviews with Codex</p>
+    <h1 id="patterns-title">What my failing test left out</h1>
+    <p>On Apache Felix, I posted a failing test, the line where I thought a service leaked, and a one-line change that made the test pass. The author ran the same shutdown scenario with the real service tracker. The service was released with the code as written.</p>
+    <p>I used Codex to review the 200 pull requests in this portfolio and left comments on 52. Felix is the one I’d use to teach someone how to read an AI-assisted review. If the same assumption goes into the explanation and the test, the test can give you a second, very convincing copy of your original mistake.</p>
+
+    <h2>Follow the resource past the last line of the test</h2>
+    <p>Felix was shutting down a component. My test queued an <code>ADDED</code> event on another thread while a dependency was stopping. By the time the handler ran, the dependency was gone. The handler returned early. I checked whether the service had been released, and the check failed. Closing the event on that return made my test and three existing tests pass. That was the evidence I posted. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">Felix review and test</a></p>
+    <p>The author agreed about the early return. What I’d missed was who else held the <em>same event object</em>. My test supplied the late event itself. The real tracker also supplies a matching <code>REMOVED</code>, whose handler releases the service even after the dependency is gone. The author added that step to the unit test and checked the timing with the real tracker. I acknowledged the missing event. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests</a> · <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up</a></p>
+    <p>On Kafka I had almost the same question about an open index. While restoring a cache, Kafka could evict an entry and schedule its indexes for cleanup. If restoring the next entry failed, shutdown discarded the scheduled task. The failure handler walked the cache, which no longer contained the evicted entry. I linked those two paths and said I hadn’t run the sequence. The author reproduced it, tracked entries awaiting cleanup, and added a test that checked the indexes were closed even though their scheduled task never ran. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7008198647">Kafka review</a> · <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7015714823">Author’s fix and test</a></p>
+    <p>Put the two reviews side by side and the useful question is quite specific. At the instant the first owner lets go, who still holds <em>this particular object</em>, and what happens to that owner during shutdown? In Felix the tracker could account for it. In Kafka the last owner was the task that shutdown discarded. I’d ask Codex to trace that handoff before spending another run on either test.</p>
+
+    <h2>Give the test an independent way to see the result</h2>
+    <p>In Apache Hudi, a duplicate check and the writer disagreed about what counted as a key. Two input rows contained <code>(8, NULL)</code>. The check filtered both out before grouping them. The writer gave both the same stored key. A unit test that copied the check’s grouping rules could easily agree with it.</p>
+    <p>My reproducer submitted both rows to an empty table through SQL. A separate query then counted rows per <code>_hoodie_record_key</code>. The stored key had two copies. After the fix, a project member reran the exact statement. It raised a duplicate-key error <em>and the table was empty</em>. That second observation matters. A writer that saved the first row and rejected the second would throw the expected exception too. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">SQL and original result</a> · <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix</a></p>
+    <p>Before asking AI to write the assertion, give it a plausible broken implementation that the assertion must catch. For Hudi, try “the writer throws after saving one row.” That gives the test author a reason to open the table again. “Add a duplicate-key test” leaves the most important choice to whoever writes the test.</p>
+
+    <h2>Keep the baseline attached to the number</h2>
+    <p>In Apache Flink, the clock-rollback test started from state written by the new code. An older savepoint could still contain a live event after its ID counter had been removed. Restoring that state and moving the clock back could assign the same ID to a new event while a partial match still needed the old one. The author reproduced it with a savepoint from version 2.3.0. The version that <em>wrote</em> the fixture was part of the test input. <a href="https://github.com/apache/flink/pull/30022#issuecomment-7035073896">Upgrade question</a> · <a href="https://github.com/apache/flink/pull/30022#issuecomment-7037952294">Author’s reproduction</a></p>
+    <p>The first reply said that skipping occupied IDs cost about 30% on RocksDB. The author planned to document the limitation. Later they corrected the comparison. The 30% was relative to the faster version inside the PR. In the same benchmark, the version <em>with</em> the safeguard handled 8.1–9.4 operations per millisecond against 5.2–6.2 on the project’s main branch, for the event-time workload with <code>within</code>. The author added the safeguard. <a href="https://github.com/apache/flink/pull/30022#issuecomment-7220882813">Benchmark correction and decision</a></p>
+    <p>Ask AI to summarize the first reply and you could get a perfectly plausible “the fix costs 30%.” The missing words are <em>compared with which version?</em> Comparing the two proposed implementations tells you what the extra check costs. Comparing the guarded version with the main branch tells you whether taking the change would reduce throughput on that workload. If a number is going into my comment, I want both versions named in the sentence.</p>
+
+    <h2 id="arc9-title">What I’d ask Codex before posting</h2>
+    <p>Codex reads the change, traces callers, writes focused tests, and drafts comments. I built arc9 to investigate a review question in a separate read-only Codex session. Even a fresh session can accept the premise I put in the question. For my Felix review, I’d give it the following assignment. <a href="https://github.com/shihchengwei-lab/arc-9">arc9 review rules</a></p>
+    <blockquote><p>Start at the tracker that obtains the service. Follow the same event object through shutdown. Which events did our test send by hand? Is there a legal sequence in which the early return happens and the service still gets released? Show me where the release would occur.</p></blockquote>
+    <p>The answer changes what I owe the author. In Kafka I could name the last two places that might close the index, explain why each lost it, and ask the one remaining question. In Felix I’d first run the real tracker. If it releases the service, I can close my review there. Finding that out before posting would have saved the author the work of correcting my test.</p>
+  </article>
+  <details class="review-patterns further-reading">
+    <summary>Further examples from Iceberg Go, DataFusion, and HBase</summary>
     <h2>1. Give the shortcut two inputs it can’t tell apart.</h2>
     <p>In Iceberg Go, Parquet files containing <code>[7, 7]</code> and <code>[7, NULL]</code> both had bounds of <code>7</code>. A <code>WHERE amount IS NULL</code> query skipped both files, missing the null row in the second. <a href="https://github.com/apache/iceberg-go/pull/2729#issuecomment-7235193123">Iceberg Go review</a></p>
     <p>When an index, statistic, or constraint lets the code skip work, ask what information it leaves out. In DataFusion, two rows could legally share the same nullable <code>UNIQUE</code> key. Give them different values in the final sort column, put them in reverse order, and see whether <code>ORDER BY</code> breaks the tie. Distinct keys would let a missing sort pass unnoticed. <a href="https://github.com/apache/datafusion/pull/27597#issuecomment-7036916326">DataFusion review</a></p>
@@ -28,12 +54,7 @@
     <p>HBase selected cache entry A for eviction. Another write replaced it with B under the same key. Eviction removed B but subtracted A’s size. Checking that the key disappeared would pass. Pause after selection, replace A with a <em>larger</em> B, then resume and check the memory counter after the cache is empty. <a href="https://github.com/apache/hbase/pull/8939#issuecomment-7234199937">HBase review</a></p>
     <h2>3. Fail after the write, before the reply.</h2>
     <p>In Iceberg Go, drop the catalog’s reply <em>after</em> the write commits and let the retry window expire. The catalog should contain exactly one write, and the client should report that the outcome is unknown. <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7106623743">Reproduction</a> · <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7136908103">Author’s fix</a></p>
-  </section>
-  <section class="section" aria-labelledby="arc9-title">
-    <h2 id="arc9-title">How I use arc9 in reviews</h2>
-    <p class="section-intro">I built arc9, an open-source review tool for Codex. I give it a question about a proposed change and the code needed to answer it. In a separate read-only session, it traces whether the failure can happen and flags what still needs testing. <a href="https://github.com/shihchengwei-lab/arc-9">See the review rules and examples on GitHub</a>.</p>
-    <p class="section-intro">Codex reads the diff and the surrounding code, writes and runs focused tests when needed, and drafts review comments. It also recommends whether to post. I read the evidence and the draft, then decide whether the finding is worth a maintainer’s time. If the draft says a user loses data but the test only shows an internal state change, I ask for a test that shows what the user sees, or narrow the claim.</p>
-  </section>
+  </details>
 </main>
 <script>
   if (new URLSearchParams(location.search).get("from") === "upwork") {
