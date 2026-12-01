@@ -75,6 +75,25 @@
     margin-top: .85rem;
   }
   .button { font-size: .84rem; font-weight: 700; }
+  .essay-feature {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: fit-content;
+    max-width: 100%;
+    margin-block: .85rem 1rem;
+    padding: .5rem .9rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    background: var(--ink);
+    color: var(--paper);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .essay-feature small { display: block; font-size: .76rem; }
+  .essay-feature strong { display: block; text-wrap: balance; text-decoration: underline; text-underline-offset: .15em; }
+  .essay-feature:hover strong { text-decoration-thickness: 2px; }
   .stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -211,11 +230,15 @@
   <div class="wrap">
     <div class="topbar">
       <span class="handle">shihchengwei-lab</span>
-      <nav aria-label="Page navigation"><a href="#cases">Selected cases</a><a href="../analysis/?from=upwork">Technical analysis</a><a href="#reviews">All reviews</a></nav>
+      <nav aria-label="Page navigation"><a href="#cases">Selected cases</a><a href="#reviews">All reviews</a></nav>
     </div>
     <p class="eyebrow">Open-source review portfolio</p>
     <h1>I used Codex to review 200 <span>open-source PRs.</span></h1>
     <p class="intro">I commented on 52 PRs. In 34 of those 52, an author or maintainer confirmed a concern or acted on it.</p>
+    <a class="essay-feature" href="../analysis/?from=upwork">
+      <span><small>Read the essay</small><strong>What my failing test left out</strong></span>
+      <span aria-hidden="true">→</span>
+    </a>
     <p class="intro">A Hudi project member reran my SQL and verified that the fix rejected duplicate rows. In Felix, the author showed that my test missed the event that released the service. Dify’s author treated the risk of a stranded job as a merge blocker.</p>
     <div class="hero-actions"><a class="button" href="#cases">Read the five selected cases</a></div>
     <div class="stats" aria-label="Review outcome summary">

@@ -63,6 +63,25 @@
     margin-top: .85rem;
   }
   .button { font-size: .84rem; font-weight: 700; }
+  .essay-feature {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: fit-content;
+    max-width: 100%;
+    margin-block: .85rem 1rem;
+    padding: .5rem .9rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    background: var(--ink);
+    color: var(--paper);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .essay-feature small { display: block; font-size: .76rem; }
+  .essay-feature strong { display: block; text-wrap: balance; text-decoration: underline; text-underline-offset: .15em; }
+  .essay-feature:hover strong { text-decoration-thickness: 2px; }
   .stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
