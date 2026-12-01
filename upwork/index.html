@@ -75,7 +75,6 @@
     margin-top: .85rem;
   }
   .button { font-size: .84rem; font-weight: 700; }
-  .availability { color: var(--muted); font-size: .78rem; }
   .stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -221,7 +220,7 @@
     <h1>I used Codex to review 200 <span>open-source PRs.</span></h1>
     <p class="intro">I commented on 52 PRs. In 34 of those 52, an author or maintainer confirmed a concern or acted on it.</p>
     <p class="intro">A Hudi project member reran my SQL and verified that the fix rejected duplicate rows. In Felix, the author showed that my test missed the event that released the service. Dify’s author treated the risk of a stranded job as a merge blocker.</p>
-    <div class="hero-actions"><a class="button" href="#cases">Read the five selected cases</a><span class="availability">Taiwan · Open to async, part-time work</span></div>
+    <div class="hero-actions"><a class="button" href="#cases">Read the five selected cases</a></div>
     <div class="stats" aria-label="Review outcome summary">
       <div><strong>200</strong><p>Pull requests reviewed</p></div>
       <div><strong>52</strong><p>PRs with public feedback</p></div>
@@ -306,8 +305,8 @@
     <p class="section-intro">I count each primary PR once and exclude follow-up PRs and standalone issues. “Confirmed or acted on” includes fixes, test changes, and decisions to document a limitation. A review can be closed while the PR is still open.</p>
     <div class="legend" aria-label="Outcome counts">
       <span class="status confirmed"><b>34</b> confirmed or acted on</span>
-      <span class="status pending"><b>11</b> follow-up pending</span>
-      <span class="status closed"><b>7</b> closed, unconfirmed</span>
+      <span class="status pending"><b>9</b> follow-up pending</span>
+      <span class="status closed"><b>9</b> closed, unconfirmed</span>
       <span class="status quiet"><b>148</b> no comment</span>
     </div>
     <div class="directory">
@@ -501,11 +500,6 @@
   <td><span class="status pending">Follow-up pending</span></td>
   <td><a href="https://github.com/apache/spark/pull/60810#discussion_r4681349684" aria-label="Review comment on Apache Spark #60810">Review comment</a></td>
 </tr>
-<tr data-project="clickhouse/clickhouse" data-status="pending">
-  <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/133280">ClickHouse <span>#133280</span></a></td>
-  <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/ClickHouse/ClickHouse/pull/133280#issuecomment-7055929101" aria-label="Review comment on ClickHouse #133280">Review comment</a></td>
-</tr>
 <tr data-project="etcd-io/etcd" data-status="pending">
   <td><a class="pr" href="https://github.com/etcd-io/etcd/pull/22850">etcd <span>#22850</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
@@ -526,11 +520,6 @@
   <td><span class="status pending">Follow-up pending</span></td>
   <td><a href="https://github.com/vllm-project/vllm/pull/68539#issuecomment-6997488779" aria-label="Review comment on vLLM #68539">Review comment</a></td>
 </tr>
-<tr data-project="ruby/ruby" data-status="pending">
-  <td><a class="pr" href="https://github.com/ruby/ruby/pull/20248">Ruby <span>#20248</span></a></td>
-  <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/ruby/ruby/pull/20248#issuecomment-7239705987" aria-label="Review comment on Ruby #20248">Review comment</a></td>
-</tr>
 <tr data-project="apache/datafusion" data-status="pending">
   <td><a class="pr" href="https://github.com/apache/datafusion/pull/27796">Apache DataFusion <span>#27796</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
@@ -550,6 +539,16 @@
   <td><a class="pr" href="https://github.com/go-git/go-git/pull/2658">go-git <span>#2658</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
   <td><a href="https://github.com/go-git/go-git/pull/2658#issuecomment-7207766815" aria-label="Review comment on go-git #2658">Review comment</a></td>
+</tr>
+<tr data-project="clickhouse/clickhouse" data-status="closed">
+  <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/133280">ClickHouse <span>#133280</span></a></td>
+  <td><span class="status closed">Closed, unconfirmed</span></td>
+  <td><a href="https://github.com/ClickHouse/ClickHouse/pull/133280#issuecomment-7055929101" aria-label="Review comment on ClickHouse #133280">Review comment</a> · <a href="https://github.com/ClickHouse/ClickHouse/pull/133280#issuecomment-7276636801" aria-label="Maintainer reply on ClickHouse #133280">Maintainer reply</a></td>
+</tr>
+<tr data-project="ruby/ruby" data-status="closed">
+  <td><a class="pr" href="https://github.com/ruby/ruby/pull/20248">Ruby <span>#20248</span></a></td>
+  <td><span class="status closed">Closed, unconfirmed</span></td>
+  <td><a href="https://github.com/ruby/ruby/pull/20248#issuecomment-7239705987" aria-label="Review comment on Ruby #20248">Review comment</a> · <a href="https://github.com/ruby/ruby/pull/20248#issuecomment-7267900667" aria-label="Author reply on Ruby #20248">Author reply</a></td>
 </tr>
 <tr data-project="xtls/xray-core" data-status="closed">
   <td><a class="pr" href="https://github.com/XTLS/Xray-core/pull/7511">Xray-core <span>#7511</span></a></td>

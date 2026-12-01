@@ -63,7 +63,6 @@
     margin-top: .85rem;
   }
   .button { font-size: .84rem; font-weight: 700; }
-  .availability { color: var(--muted); font-size: .78rem; }
   .stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
