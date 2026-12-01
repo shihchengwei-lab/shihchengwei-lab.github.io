@@ -78,9 +78,9 @@
   .section { margin-top: 2.6rem; }
   .section h2 { margin: .26rem 0 .55rem; font-size: 1.5rem; }
   .section-intro { color: var(--muted); font-size: .93rem; }
-  .review-patterns p { color: var(--muted); font-size: .93rem; }
+  .review-patterns p:not(.eyebrow) { color: var(--muted); font-size: .93rem; }
   .review-patterns p + p { margin-top: .6rem; }
-  .review-patterns h3 { margin: 1rem 0 .25rem; font-size: 1.07rem; }
+  .review-patterns h2 { margin: 1rem 0 .25rem; font-size: 1.07rem; }
   .cases { margin-top: .9rem; }
   .case { border-top: 1px solid var(--rule); padding-block: .75rem .85rem; }
   .case:last-child { border-bottom: 1px solid var(--rule); }

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
+<meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Examples from open-source reviews where passing tests missed a bug, and how I use arc9 to investigate a finding.">
+<title>Three ways a passing test can miss a bug | Technical analysis | shihchengwei-lab</title>
+<link rel="canonical" href="https://shihchengwei-lab.github.io/analysis/">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap topbar">
+  <span class="handle">shihchengwei-lab</span>
+  <nav aria-label="Portfolio navigation"><a id="portfolio-link" href="../#patterns">Back to portfolio</a></nav>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="review-patterns" id="patterns" aria-labelledby="patterns-title">
+    <p class="eyebrow">Technical analysis</p>
+    <h1 id="patterns-title">Three ways a passing test can miss a bug</h1>
+    <h2>1. Give the shortcut two inputs it can’t tell apart.</h2>
+    <p>In Iceberg Go, Parquet files containing <code>[7, 7]</code> and <code>[7, NULL]</code> both had bounds of <code>7</code>. A <code>WHERE amount IS NULL</code> query skipped both files, missing the null row in the second. <a href="https://github.com/apache/iceberg-go/pull/2729#issuecomment-7235193123">Iceberg Go review</a></p>
+    <p>When an index, statistic, or constraint lets the code skip work, ask what information it leaves out. In DataFusion, two rows could legally share the same nullable <code>UNIQUE</code> key. Give them different values in the final sort column, put them in reverse order, and see whether <code>ORDER BY</code> breaks the tie. Distinct keys would let a missing sort pass unnoticed. <a href="https://github.com/apache/datafusion/pull/27597#issuecomment-7036916326">DataFusion review</a></p>
+    <h2>2. Change the object after the lookup.</h2>
+    <p>HBase selected cache entry A for eviction. Another write replaced it with B under the same key. Eviction removed B but subtracted A’s size. Checking that the key disappeared would pass. Pause after selection, replace A with a <em>larger</em> B, then resume and check the memory counter after the cache is empty. <a href="https://github.com/apache/hbase/pull/8939#issuecomment-7234199937">HBase review</a></p>
+    <h2>3. Fail after the write, before the reply.</h2>
+    <p>In Iceberg Go, drop the catalog’s reply <em>after</em> the write commits and let the retry window expire. The catalog should contain exactly one write, and the client should report that the outcome is unknown. <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7106623743">Reproduction</a> · <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7136908103">Author’s fix</a></p>
+  </section>
+  <section class="section" aria-labelledby="arc9-title">
+    <h2 id="arc9-title">How I use arc9 in reviews</h2>
+    <p class="section-intro">I built arc9, an open-source review tool for Codex. I give it a question about a proposed change and the code needed to answer it. In a separate read-only session, it traces whether the failure can happen and flags what still needs testing. <a href="https://github.com/shihchengwei-lab/arc-9">See the review rules and examples on GitHub</a>.</p>
+    <p class="section-intro">Codex reads the diff and the surrounding code, writes and runs focused tests when needed, and drafts review comments. It also recommends whether to post. I read the evidence and the draft, then decide whether the finding is worth a maintainer’s time. If the draft says a user loses data but the test only shows an internal state change, I ask for a test that shows what the user sees, or narrow the claim.</p>
+  </section>
+</main>
+<script>
+  if (new URLSearchParams(location.search).get("from") === "upwork") {
+    document.getElementById("portfolio-link").href = "../upwork/#patterns";
+  }
+</script>
+</body>
+</html>
