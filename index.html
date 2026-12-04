@@ -7,8 +7,8 @@
 <link rel="icon" href="./favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="description" content="200 open-source pull request reviews by shihchengwei-lab, with five selected cases and links to the original evidence.">
-<title>200 Open-Source PR Reviews | shihchengwei-lab</title>
+<meta name="description" content="250 open-source pull request reviews by shihchengwei-lab, with five selected cases and links to the original evidence.">
+<title>250 Open-Source PR Reviews | shihchengwei-lab</title>
 <link rel="canonical" href="https://shihchengwei-lab.github.io/">
 <link rel="stylesheet" href="./site.css?v=6f72cb1f">
 </head>
@@ -21,8 +21,8 @@
       <nav aria-label="Page navigation"><a href="#cases">Selected cases</a><a href="#reviews">All reviews</a></nav>
     </div>
     <p class="eyebrow">Open-source review portfolio</p>
-    <h1>I used Codex to review 200 <span>open-source PRs.</span></h1>
-    <p class="intro">I commented on 52 PRs. In 34 of those 52, an author or maintainer confirmed a concern or acted on it.</p>
+    <h1>I used Codex to review 250 <span>open-source PRs.</span></h1>
+    <p class="intro">I commented on 68 PRs. In 43 of those 68, an author or maintainer confirmed a concern or acted on it.</p>
     <a class="essay-feature" href="./analysis/">
       <small>Read the essay</small><br>
       <strong>An AI flagged a bug. Should I comment?</strong>
@@ -30,9 +30,9 @@
     <p class="intro">A Hudi project member reran my SQL and verified that the fix rejected duplicate rows. In Felix, the author showed that my test missed the event that released the service. Dify’s author treated the risk of a stranded job as a merge blocker.</p>
     <div class="hero-actions"><a class="button" href="#cases">Read the five selected cases</a></div>
     <div class="stats" aria-label="Review outcome summary">
-      <div><strong>200</strong><p>Pull requests reviewed</p></div>
-      <div><strong>52</strong><p>PRs with public feedback</p></div>
-      <div><strong>34 <small>of 52</small></strong><p>Confirmed or acted on</p></div>
+      <div><strong>250</strong><p>Pull requests reviewed</p></div>
+      <div><strong>68</strong><p>PRs with public feedback</p></div>
+      <div><strong>43 <small>of 68</small></strong><p>Confirmed or acted on</p></div>
     </div>
   </div>
 </header>
@@ -95,15 +95,15 @@
     </p>
   </section>
   <section class="section" id="reviews" aria-labelledby="review-title" tabindex="-1">
-    <p class="eyebrow">November 30, 2026 snapshot</p>
-    <h2 id="review-title">All 200 reviews</h2>
+    <p class="eyebrow">December 4, 2026 snapshot</p>
+    <h2 id="review-title">All 250 reviews</h2>
     <p class="section-intro">Each row links to one PR and, where I commented, to the original discussion.</p>
     <p class="section-intro">I count each primary PR once and exclude follow-up PRs and standalone issues. “Confirmed or acted on” includes fixes, test changes, and decisions to document a limitation. A review can be closed while the PR is still open.</p>
     <div class="legend" aria-label="Outcome counts">
-      <span class="status confirmed"><b>34</b> confirmed or acted on</span>
-      <span class="status pending"><b>9</b> follow-up pending</span>
+      <span class="status confirmed"><b>43</b> confirmed or acted on</span>
+      <span class="status pending"><b>16</b> follow-up pending</span>
       <span class="status closed"><b>9</b> closed, unconfirmed</span>
-      <span class="status quiet"><b>148</b> no comment</span>
+      <span class="status quiet"><b>182</b> no comment</span>
     </div>
     <div class="directory">
       <form role="search" id="filters" aria-label="Filter the review index" hidden>
@@ -117,7 +117,7 @@
           <span id="shortcut-help"><kbd>j</kbd> / <kbd>k</kbd> to move between rows. <kbd>/</kbd> to search.</span>
         </p>
       </form>
-      <p class="count" id="count" role="status" tabindex="-1">200 of 200 reviews match</p>
+      <p class="count" id="count" role="status" tabindex="-1">250 of 250 reviews match</p>
       <table id="commented-reviews" aria-label="Reviews with public comments">
         <thead><tr><th scope="col">Pull request</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
         <tbody>
@@ -291,6 +291,51 @@
   <td><span class="status confirmed">Confirmed or acted on</span></td>
   <td><a href="https://github.com/apache/calcite/pull/5435#issuecomment-7105022268" aria-label="Review comment on Apache Calcite #5435">Review comment</a> &middot; <a href="https://github.com/apache/calcite/commit/5f3e41e6c2293e999562c4d001e8902520d3087a" aria-label="Fix and regression test for Apache Calcite #5435">Fix and test</a></td>
 </tr>
+<tr data-project="clickhouse/clickhouse" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/135384">ClickHouse <span>#135384</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/ClickHouse/ClickHouse/pull/135384#issuecomment-7260014939" aria-label="Review comment on ClickHouse #135384">Review comment</a> &middot; <a href="https://github.com/ClickHouse/ClickHouse/pull/135384#issuecomment-7321698241" aria-label="Maintainer reply on ClickHouse #135384">Maintainer reply</a></td>
+</tr>
+<tr data-project="temporalio/sdk-rust" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/temporalio/sdk-rust/pull/1861">Temporal Rust SDK <span>#1861</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/temporalio/sdk-rust/pull/1861#issuecomment-7297084737" aria-label="Review comment on Temporal Rust SDK #1861">Review comment</a> &middot; <a href="https://github.com/temporalio/sdk-rust/commit/400d9ce796554cc1ecb030011e1f5883782ef56f" aria-label="Fix for Temporal Rust SDK #1861">Fix and tests</a></td>
+</tr>
+<tr data-project="temporalio/temporal" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/temporalio/temporal/pull/13420">Temporal <span>#13420</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/temporalio/temporal/pull/13420#issuecomment-7311854489" aria-label="Review comment on Temporal #13420">Review comment</a> &middot; <a href="https://github.com/temporalio/temporal/pull/13420#issuecomment-7316992256" aria-label="Author reply on Temporal #13420">Author reply and fix</a></td>
+</tr>
+<tr data-project="apache/flink" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/apache/flink/pull/30202">Apache Flink <span>#30202</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/apache/flink/pull/30202#issuecomment-7315464071" aria-label="Review comment on Apache Flink #30202">Review comment</a> &middot; <a href="https://github.com/apache/flink/pull/30202#issuecomment-7332467433" aria-label="Author reply on Apache Flink #30202">Author reply</a></td>
+</tr>
+<tr data-project="apache/spark" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/apache/spark/pull/60984">Apache Spark <span>#60984</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/apache/spark/pull/60984#issuecomment-7351244622" aria-label="Review comment on Apache Spark #60984">Review comment</a> &middot; <a href="https://github.com/apache/spark/pull/60984#issuecomment-7371167274" aria-label="Author reply on Apache Spark #60984">Author reproduction</a></td>
+</tr>
+<tr data-project="apache/iceberg" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/apache/iceberg/pull/19277">Apache Iceberg <span>#19277</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/apache/iceberg/pull/19277#issuecomment-7362535242" aria-label="Review comment on Apache Iceberg #19277">Review comment</a> &middot; <a href="https://github.com/apache/iceberg/pull/19277#issuecomment-7381917542" aria-label="Author reply on Apache Iceberg #19277">Author reply</a></td>
+</tr>
+<tr data-project="apache/iceberg" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/apache/iceberg/pull/19288">Apache Iceberg <span>#19288</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/apache/iceberg/pull/19288#issuecomment-7368221870" aria-label="Review comment on Apache Iceberg #19288">Review comment</a> &middot; <a href="https://github.com/apache/iceberg/pull/19288#issuecomment-7386211053" aria-label="Author reply on Apache Iceberg #19288">Author reply and fix</a></td>
+</tr>
+<tr data-project="apache/iceberg-go" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/apache/iceberg-go/pull/2782">Apache Iceberg Go <span>#2782</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/apache/iceberg-go/pull/2782#issuecomment-7368226656" aria-label="Review comment on Apache Iceberg Go #2782">Review comment</a> &middot; <a href="https://github.com/apache/iceberg-go/pull/2782#issuecomment-7404371163" aria-label="Author reply on Apache Iceberg Go #2782">Author reproduction and fix</a></td>
+</tr>
+<tr data-project="prometheus/prometheus" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/prometheus/prometheus/pull/20685">Prometheus <span>#20685</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/prometheus/prometheus/pull/20685#issuecomment-7383501581" aria-label="Review comment on Prometheus #20685">Review comment</a> &middot; <a href="https://github.com/prometheus/prometheus/pull/20685#issuecomment-7385405834" aria-label="Author reply on Prometheus #20685">Author reply and fix</a></td>
+</tr>
 <tr data-project="apache/spark" data-status="pending">
   <td><a class="pr" href="https://github.com/apache/spark/pull/60810">Apache Spark <span>#60810</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
@@ -335,6 +380,41 @@
   <td><a class="pr" href="https://github.com/go-git/go-git/pull/2658">go-git <span>#2658</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
   <td><a href="https://github.com/go-git/go-git/pull/2658#issuecomment-7207766815" aria-label="Review comment on go-git #2658">Review comment</a></td>
+</tr>
+<tr data-project="temporalio/temporal" data-status="pending">
+  <td><a class="pr" href="https://github.com/temporalio/temporal/pull/13372">Temporal <span>#13372</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/temporalio/temporal/pull/13372#issuecomment-7277231518" aria-label="Review comment on Temporal #13372">Review comment</a></td>
+</tr>
+<tr data-project="go-git/go-git" data-status="pending">
+  <td><a class="pr" href="https://github.com/go-git/go-git/pull/2668">go-git <span>#2668</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/go-git/go-git/pull/2668#issuecomment-7309334532" aria-label="Review comment on go-git #2668">Review comment</a></td>
+</tr>
+<tr data-project="apache/iceberg-python" data-status="pending">
+  <td><a class="pr" href="https://github.com/apache/iceberg-python/pull/4551">PyIceberg <span>#4551</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/apache/iceberg-python/pull/4551#issuecomment-7351235030" aria-label="Review comment on PyIceberg #4551">Review comment</a></td>
+</tr>
+<tr data-project="python-pillow/pillow" data-status="pending">
+  <td><a class="pr" href="https://github.com/python-pillow/Pillow/pull/10690">Pillow <span>#10690</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/python-pillow/Pillow/pull/10690#issuecomment-7362532310" aria-label="Review comment on Pillow #10690">Review comment</a></td>
+</tr>
+<tr data-project="apache/flink" data-status="pending">
+  <td><a class="pr" href="https://github.com/apache/flink/pull/30242">Apache Flink <span>#30242</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/apache/flink/pull/30242#issuecomment-7378478534" aria-label="Review comment on Apache Flink #30242">Review comment</a></td>
+</tr>
+<tr data-project="apache/kafka" data-status="pending">
+  <td><a class="pr" href="https://github.com/apache/kafka/pull/24500">Apache Kafka <span>#24500</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/apache/kafka/pull/24500#issuecomment-7396495436" aria-label="Review comment on Apache Kafka #24500">Review comment</a></td>
+</tr>
+<tr data-project="go-git/go-git" data-status="pending">
+  <td><a class="pr" href="https://github.com/go-git/go-git/pull/2685">go-git <span>#2685</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/go-git/go-git/pull/2685#issuecomment-7405829400" aria-label="Review comment on go-git #2685">Review comment</a></td>
 </tr>
 <tr data-project="clickhouse/clickhouse" data-status="closed">
   <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/133280">ClickHouse <span>#133280</span></a></td>
@@ -384,7 +464,7 @@
         </tbody>
       </table>
       <details class="quiet-reviews" id="quiet-reviews">
-        <summary>No comment (<span id="quiet-count">148</span>)</summary>
+        <summary>No comment (<span id="quiet-count">182</span>)</summary>
         <table aria-label="Reviews without public comments">
           <thead><tr><th scope="col">Pull request</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
           <tbody>
@@ -1125,6 +1205,176 @@
 </tr>
 <tr data-project="apache/kafka" data-status="quiet">
   <td><a class="pr" href="https://github.com/apache/kafka/pull/24398">Apache Kafka <span>#24398</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow/pull/55894">Apache Arrow <span>#55894</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="temporalio/temporal" data-status="quiet">
+  <td><a class="pr" href="https://github.com/temporalio/temporal/pull/13476">Temporal <span>#13476</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/paimon" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/paimon/pull/11669">Apache Paimon <span>#11669</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/hudi" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/hudi/pull/21043">Apache Hudi <span>#21043</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="nodejs/undici" data-status="quiet">
+  <td><a class="pr" href="https://github.com/nodejs/undici/pull/6302">Undici <span>#6302</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/spark" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/spark/pull/61117">Apache Spark <span>#61117</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="nodejs/node" data-status="quiet">
+  <td><a class="pr" href="https://github.com/nodejs/node/pull/67972">Node.js <span>#67972</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="kubernetes/kubernetes" data-status="quiet">
+  <td><a class="pr" href="https://github.com/kubernetes/kubernetes/pull/144628">Kubernetes <span>#144628</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="tensorflow/tensorflow" data-status="quiet">
+  <td><a class="pr" href="https://github.com/tensorflow/tensorflow/pull/130910">TensorFlow <span>#130910</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow/pull/55845">Apache Arrow <span>#55845</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="tidyverse/ggplot2" data-status="quiet">
+  <td><a class="pr" href="https://github.com/tidyverse/ggplot2/pull/6937">ggplot2 <span>#6937</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/iceberg-python" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/iceberg-python/pull/4513">PyIceberg <span>#4513</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-rs" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-rs/pull/12491">Apache Arrow Rust <span>#12491</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="clickhouse/clickhouse" data-status="quiet">
+  <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/135804">ClickHouse <span>#135804</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/spark" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/spark/pull/61018">Apache Spark <span>#61018</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/kafka" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/kafka/pull/24454">Apache Kafka <span>#24454</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/dolphinscheduler" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/dolphinscheduler/pull/18845">Apache DolphinScheduler <span>#18845</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="temporalio/temporal" data-status="quiet">
+  <td><a class="pr" href="https://github.com/temporalio/temporal/pull/13378">Temporal <span>#13378</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="clickhouse/clickhouse" data-status="quiet">
+  <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/135493">ClickHouse <span>#135493</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/kafka" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/kafka/pull/24435">Apache Kafka <span>#24435</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/datafusion" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/datafusion/pull/27827">Apache DataFusion <span>#27827</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/iceberg" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/iceberg/pull/19164">Apache Iceberg <span>#19164</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/kafka" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/kafka/pull/24425">Apache Kafka <span>#24425</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="temporalio/temporal" data-status="quiet">
+  <td><a class="pr" href="https://github.com/temporalio/temporal/pull/13352">Temporal <span>#13352</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="clickhouse/clickhouse" data-status="quiet">
+  <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/135343">ClickHouse <span>#135343</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="clickhouse/clickhouse" data-status="quiet">
+  <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/135335">ClickHouse <span>#135335</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/kafka" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/kafka/pull/24416">Apache Kafka <span>#24416</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="pytorch/pytorch" data-status="quiet">
+  <td><a class="pr" href="https://github.com/pytorch/pytorch/pull/207017">PyTorch <span>#207017</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="prometheus/prometheus" data-status="quiet">
+  <td><a class="pr" href="https://github.com/prometheus/prometheus/pull/20631">Prometheus <span>#20631</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="clickhouse/clickhouse" data-status="quiet">
+  <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/135322">ClickHouse <span>#135322</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/kafka" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/kafka/pull/24420">Apache Kafka <span>#24420</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/iceberg-go" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/iceberg-go/pull/2747">Apache Iceberg Go <span>#2747</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-rs" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-rs/pull/12480">Apache Arrow Rust <span>#12480</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="prometheus/prometheus" data-status="quiet">
+  <td><a class="pr" href="https://github.com/prometheus/prometheus/pull/20625">Prometheus <span>#20625</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
