@@ -21,8 +21,8 @@
   <article class="review-essay" id="patterns" aria-labelledby="patterns-title">
     <p class="eyebrow">Field notes from 250 PR reviews with Codex</p>
     <h1 id="patterns-title">An AI flagged a bug. Should I comment?</h1>
-    <p>On Apache Kafka I asked what would close an index after cache recovery failed. The author reproduced the leak. Reading my comment again, I can see a test I could have run before asking. On Apache Pinot I’d already watched an upload succeed and partition repair fail. What I still needed to know was how the project wanted to recover when the stream position was missing.</p>
     <p>Before I post a finding from Codex, I try to name the missing answer. If it’s something I can observe by running the code, the next experiment is mine. If I can show what happens and the remaining question is what the project should promise its users, I have a reason to ask.</p>
+    <p>On Apache Kafka I asked what would close an index after cache recovery failed. The author reproduced the leak. Reading my comment again, I can see a test I could have run before asking. On Apache Pinot I’d already watched an upload succeed and partition repair fail. What I still needed to know was how the project wanted to recover when the stream position was missing.</p>
 
     <h2>My Felix test left out a callback</h2>
     <p>My test sent an <code>ADDED</code> event on another thread while a dependency was stopping. By the time the handler ran, the dependency’s entry was gone. The handler returned early, and my test never saw the service released. Adding <code>close()</code> before that return made my test and three existing tests pass. I posted the reproducer and suggested closing the event there. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My Felix review</a></p>
