@@ -23,7 +23,7 @@
   <div class="wrap">
     <div class="topbar">
       <a class="handle" href="https://github.com/shihchengwei-lab">shihchengwei-lab</a>
-      <nav aria-label="Page navigation"><a href="#cases">Selected cases</a><a href="#reviews">All reviews</a></nav>
+      <nav aria-label="Page navigation"><a href="#agent-evaluation">Agent evaluation</a><a href="#cases">Selected cases</a><a href="#reviews">All reviews</a></nav>
     </div>
     <p class="eyebrow">Open-source review portfolio</p>
     <h1>I verify AI findings before they reach <span>open-source maintainers.</span></h1>
@@ -42,6 +42,22 @@
   </div>
 </header>
 <main class="wrap" id="main" tabindex="-1">
+  <section class="section" id="agent-evaluation" aria-labelledby="evaluation-title" tabindex="-1">
+    <p class="eyebrow">Coding agent evaluation &middot; Masters&rsquo; Nudge</p>
+    <h2 id="evaluation-title">Does a second AI reviewer help a coding agent finish the job?</h2>
+    <article class="case">
+      <p>I ran the same coding agent twice on each of 12 open-source tasks, both on its own and with a second agent giving feedback as it worked. Each attempt started from the same code for that task and had a 30-minute limit.</p>
+      <h3>One task: remove an avatar from NodeBB</h3>
+      <p>Deleting an avatar cleared its database entry but left image files on disk. I required the fix to remove every saved version of that avatar, preserve the user&rsquo;s cover image, and leave other users&rsquo; files alone. A patch had to pass the full task checks within the time limit to count as complete.</p>
+      <p><strong>On NodeBB, the agent working alone passed both attempts. With feedback, it passed neither.</strong> Across all 12 tasks, each setup completed 13 of 24 attempts. On the 11 paired attempts where both passed, a separate code review favored the feedback-assisted solution 7 times and tied 4. The feedback setup took 27% more time overall.</p>
+      <div class="case-links">
+        <a href="https://github.com/shihchengwei-lab/masters-nudge/blob/1bd5cfe4fedf667f4c914e2fc17bab3753f52842/benchmark/model-comparison-20261004/protocol/evaluation/cases/nodebb-images/task.md">Original task</a>
+        <a href="https://github.com/shihchengwei-lab/masters-nudge/blob/1bd5cfe4fedf667f4c914e2fc17bab3753f52842/benchmark/model-comparison-20261004/protocol/evaluation/cases/nodebb-images/contract.json">Acceptance checks</a>
+        <a href="https://github.com/shihchengwei-lab/masters-nudge/blob/1bd5cfe4fedf667f4c914e2fc17bab3753f52842/benchmark/model-comparison-20261004/deliveries.csv">Run results (C: alone, I: with feedback)</a>
+        <a href="https://github.com/shihchengwei-lab/masters-nudge/blob/1bd5cfe4fedf667f4c914e2fc17bab3753f52842/benchmark/model-comparison-20261004/REPORT.zh-TW.md">Full benchmark report (Chinese)</a>
+      </div>
+    </article>
+  </section>
   <section class="section" id="cases" aria-labelledby="cases-title" tabindex="-1">
     <p class="eyebrow">Selected cases</p>
     <h2 id="cases-title">What happened after I commented</h2>
