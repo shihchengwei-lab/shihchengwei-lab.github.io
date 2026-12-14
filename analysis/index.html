@@ -6,7 +6,7 @@
 <link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="description" content="Kafka gave me a failure sequence I could test myself. In Pinot, I reproduced the failure and still needed a project decision about recovery.">
+<meta name="description" content="I reviewed 289 pull requests and commented on 86. A shuffled dataset gave me 15 duplicate rows and a good reason to keep the finding private.">
 <title>An AI flagged a bug. Should I comment? | AI-assisted code review</title>
 <link rel="canonical" href="https://shihchengwei-lab.github.io/analysis/">
 <link rel="stylesheet" href="../site.css?v=6f72cb1f">
@@ -19,10 +19,16 @@
 </header>
 <main class="wrap" id="main" tabindex="-1">
   <article class="review-essay" id="patterns" aria-labelledby="patterns-title">
-    <p class="eyebrow">Field notes from 250 PR reviews with Codex</p>
+    <p class="eyebrow">Field notes from 289 PR reviews with Codex · December 14, 2026</p>
     <h1 id="patterns-title">An AI flagged a bug. Should I comment?</h1>
-    <p>Before I post a finding from Codex, I try to name the missing answer. If it’s something I can observe by running the code, the next experiment is mine. If I can show what happens and the remaining question is what the project should promise its users, I have a reason to ask.</p>
-    <p>On Apache Kafka I asked what would close an index after cache recovery failed. The author reproduced the leak. Reading my comment again, I can see a test I could have run before asking. On Apache Pinot I’d already watched an upload succeed and partition repair fail. What I still needed to know was how the project wanted to recover when the stream position was missing.</p>
+    <p>Row 56 showed up twice. I’d seen it before saving a checkpoint, and there it was again after I restarted the reader. I could reproduce the problem. I still decided to leave the pull request alone.</p>
+    <p>I posted feedback on 86 of the 289 pull requests I reviewed. For the other 203, sometimes I found nothing wrong. Sometimes, as with row 56, I had a result worth keeping and nothing new to ask the author.</p>
+
+    <h2>Did the fix introduce the duplicates?</h2>
+    <p>The author of a <a href="https://github.com/huggingface/datasets/pull/9351">Hugging Face Datasets change</a> had a reader that crashed when it tried to resume. I ran the author’s example with two workers reading 1,200 shuffled rows from four Parquet files. I recorded the ID of every row the reader delivered. The old version crashed. The proposed fix reached the end, but 15 IDs appeared on both sides of the checkpoint.</p>
+    <p>That left me with a bad comparison. How many rows would the old version have repeated if it had made it past the crash?</p>
+    <p>I kept both workers and set <code>max_buffer_input_shards</code> to <code>1</code> so the reader would stop interleaving files. Both versions finished. Both repeated 38 IDs. Even the order of the rows matched. That gave me a way to reproduce duplicates without the patch. I still couldn’t attribute the 15 repeats in the original run to the change.</p>
+    <p>Someone had already <a href="https://github.com/huggingface/datasets/issues/7901#issuecomment-5259935685">traced the replay</a>. On restart, the reader backs up and skips the number of rows it already delivered. The shuffle buffer refills in a different order, so skipping the same number can skip different rows. I kept the example for testing a future fix and left no comment.</p>
 
     <h2>My Felix test left out a callback</h2>
     <p>My test sent an <code>ADDED</code> event on another thread while a dependency was stopping. By the time the handler ran, the dependency’s entry was gone. The handler returned early, and my test never saw the service released. Adding <code>close()</code> before that return made my test and three existing tests pass. I posted the reproducer and suggested closing the event there. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My Felix review</a></p>
@@ -45,8 +51,9 @@
     <p>I could write a test for any of those outcomes. To write the assertion, though, I’d have to choose one. The request to accept those files said nothing about whether operators could tolerate duplicate or missing records during recovery. Deciding whether to resume automatically at that risk or wait for an operator was a recovery policy the project needed to own.</p>
 
     <h2 id="arc9-title">Before sending the comment</h2>
-    <p>I ask Codex what observation would settle the question. For Felix, run the real tracker and watch for the release. For Kafka, interrupt restore and inspect the evicted indexes. For Hudi, read the rows back. If that check is within reach, I run it and report what I saw. If it overturns the finding, I can close the review myself.</p>
-    <p>When the question is about intended behavior, I check the issue, tests, and documented guarantees first. In Pinot the migration issue explained why users needed the upload, and my test showed exactly where repair stopped. That gave the PR author a concrete recovery decision to make. In Kafka I could already name the experiment and the expected result. That was my cue to run it.</p>
+    <p>I ask Codex what observation would settle the question. For Felix, run the real tracker and watch for the release. For Kafka, interrupt restore and inspect the evicted indexes. For Hudi, read the rows back. If I can run that check myself, I do.</p>
+    <p>Then I ask what the author could do with the result. In Pinot, the author had to decide how to recover without a stream position. In Datasets, the earlier report already explained how row 56 could come back. I’d have been asking the author of a crash fix to investigate a problem someone else had already traced.</p>
+    <p>I built <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a> so I could save a finding and its reproducer without drafting a public comment. I used it for the last five reviews in this set. I posted on just one, <a href="https://github.com/sympy/sympy/pull/31746#issuecomment-7683246436">a SymPy change</a> where two examples showed the solver returning invalid answers in one case and losing valid ones in the other.</p>
   </article>
   <details class="review-patterns further-reading">
     <summary>More review examples and sources</summary>
