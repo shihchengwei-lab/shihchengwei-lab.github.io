@@ -3,81 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
-<meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="description" content="I reviewed 289 pull requests and commented on 86. A shuffled dataset gave me 15 duplicate rows and a good reason to keep the finding private.">
-<title>An AI flagged a bug. Should I comment? | AI-assisted code review</title>
-<link rel="canonical" href="https://shihchengwei-lab.github.io/analysis/">
-<link rel="stylesheet" href="../site.css?v=6f72cb1f">
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="wrap topbar">
-  <span class="handle">shihchengwei-lab</span>
-  <nav aria-label="Portfolio navigation"><a id="portfolio-link" href="../#patterns">Back to portfolio</a></nav>
-</header>
-<main class="wrap" id="main" tabindex="-1">
-  <article class="review-essay" id="patterns" aria-labelledby="patterns-title">
-    <p class="eyebrow">Field notes from 289 PR reviews with Codex · December 14, 2026</p>
-    <h1 id="patterns-title">An AI flagged a bug. Should I comment?</h1>
-    <p>Row 56 showed up twice. I’d seen it before I saved my place in a dataset, and there it was again when I resumed reading. Codex had flagged the possibility of duplicates. Now I had one in front of me. I decided to keep it out of the pull request.</p>
-    <p>I posted feedback on 86 of the 289 pull requests I reviewed. For the other 203, sometimes I found nothing wrong. Sometimes I had a result worth keeping and nothing new to tell the author.</p>
-
-    <h2>Did the fix introduce the duplicates?</h2>
-    <p>The author of a <a href="https://github.com/huggingface/datasets/pull/9351">Hugging Face Datasets change</a> wanted to fix a crash when resuming a shuffled dataset. I used arc9 to give a fresh Codex session the change and a question about what happens on restart. Reading the code, Codex spotted a gap. The new test checked for duplicates with data from Python. The author’s example read Parquet files. Would the same rows come back twice there?</p>
-    <p>I ran the example with two workers reading 1,200 shuffled rows from four files. I recorded every row ID before and after the checkpoint. The old version crashed. The proposed fix reached the end, but 15 IDs appeared on both sides of the checkpoint.</p>
-    <p>How many would the old version have repeated if it had made it past the crash?</p>
-    <p>I kept both workers and set <code>max_buffer_input_shards</code> to <code>1</code> so the reader would stop interleaving files. Both versions finished. Both repeated 38 IDs, in exactly the same order. I could reproduce duplicates without the patch. I still couldn’t tell whether the patch affected the 15 repeats in the original run.</p>
-    <p>Someone had already <a href="https://github.com/huggingface/datasets/issues/7901#issuecomment-5259935685">traced the replay</a>. On restart, the reader backs up and skips the number of rows it already delivered. The shuffle buffer refills in a different order, so skipping the same number can skip different rows. I saved the example for testing a future fix. The author already had a crash to fix, and the project already had a report explaining the duplicates.</p>
-
-    <h2>Could my test be wrong?</h2>
-    <p>On Apache Felix, I thought I’d found a service that nobody released during shutdown. I even had a fix. Adding one call to <code>close()</code> made my failing test and three existing tests pass. I posted the test and suggested the change. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My Felix review</a></p>
-    <p>I’d simulated part of the shutdown sequence myself. My test sent an <code>ADDED</code> event on another thread while a dependency was stopping. By the time the handler ran, the dependency’s entry was gone, so the handler returned early. That’s where my test stopped watching.</p>
-    <p>The real service tracker also sends a <code>REMOVED</code> event for the <em>same object</em>. That handler releases the service. The author added the missing event to the test and checked the timing with the real tracker. Both showed that Felix released the service without my extra call. I acknowledged the mistake. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests</a> · <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up</a></p>
-    <p>Today I’d ask Codex to trace that object through shutdown and list every callback the real tracker sends. I’d compare the list with my test before proposing a fix.</p>
-
-    <h2>Could I answer my own question?</h2>
-    <p>On Apache Kafka, I asked who closed a set of indexes if restoring a cache failed. I’d already described how to find out. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7008198647">My Kafka review</a></p>
-    <p>During recovery, Kafka could evict an entry and schedule its indexes for deletion. If restoring the next entry failed, shutdown cancelled the task. Cleanup then walked the cache, but the evicted entry was gone.</p>
-    <p>The author confirmed the leak, fixed it and added a regression test. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7015714823">Author’s fix and test</a></p>
-    <p>Reading my comment again, I can see the test I’d ask Codex to help me write today. Keep a reference to the evicted indexes, force the next restore to fail before deletion runs, then check whether the indexes are still open after cleanup. I could have sent the author the result.</p>
-
-    <h2>What would a broken fix still get right?</h2>
-    <p>Apache Hudi gave me a chance to take that extra step. Its duplicate check skipped rows with a null key field, but its writer accepted them. I sent two copies of <code>(8, NULL)</code> to an empty table, then counted the stored rows by <code>_hoodie_record_key</code>. The same key appeared twice. I posted the SQL, the key and the count. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">SQL and observed result</a></p>
-    <p>Imagine a writer that saves the first row and throws an exception on the second. A test that only expects a duplicate-key error would pass. How would I know whether the first row was still there?</p>
-    <p>After the fix, a project member reran my statement and read the table back. The write raised a duplicate-key error <em>and left the table empty</em>. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix</a></p>
-
-    <h2>Who decides where to resume?</h2>
-    <p>In Hudi, I knew what I wanted to find in the table. In Apache Pinot, I could make the failure happen, but I didn’t know what a successful recovery should look like.</p>
-    <p>A user wanted to copy compacted data segments between clusters. The files had lost their stream offsets, the positions that tell Pinot where to resume reading. The destination had no copy of those offsets. <a href="https://github.com/apache/pinot/issues/20396">Original migration request</a></p>
-    <p>In a controller test, I uploaded a segment with both offsets missing. The upload returned HTTP 200 and Pinot marked the segment <code>ONLINE</code>. When I ran partition repair, it failed while parsing the missing offset and created no successor segment. I posted the test and asked how Pinot should handle the missing position. <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7223673877">My Pinot review and test</a></p>
-    <p>The author explained the choice. Restart at the earliest retained position and Pinot could replay records already committed. Restart at the latest and it could skip messages that arrived after the uploaded segment ended. The author chose to log an error, skip repair for that partition and let healthy partitions continue. An operator could then supply the offset or explicitly reset the position. <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7229459595">Author’s reasoning</a> · <a href="https://github.com/apache/pinot/commit/51ef06e40b5f2b61d53a69b85ee4a9d6cdd3584e">Change and tests</a></p>
-    <p>I could write a test for any of those outcomes. Choosing the expected result meant deciding which risks operators could accept. That was a decision for the project.</p>
-
-    <h2 id="arc9-title">Before sending the comment</h2>
-    <p>In Kafka, I owed the author one more experiment. In Pinot, I had a decision to put to the author. And when row 56 came back, the answer I needed was already in the issue tracker.</p>
-    <p>Before I post, I ask myself two questions. <em>What can I still verify on my own? Once I’ve done that, what could the author do with my result?</em></p>
-  </article>
-  <details class="review-patterns further-reading">
-    <summary>My review workflow, more examples and sources</summary>
-    <p>I built <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a> so I could save a finding and its reproducer without drafting a public comment. I used it for the last five reviews in this set. I posted on just one, <a href="https://github.com/sympy/sympy/pull/31746#issuecomment-7683246436">a SymPy change</a> where two examples showed the solver returning invalid answers in one case and losing valid ones in the other.</p>
-    <h2>1. Give the shortcut two inputs it can’t tell apart.</h2>
-    <p>Parquet computes min/max over non-null values, so <code>[7, 7]</code> and <code>[NULL, 7]</code> both have bounds of <code>7</code>. Iceberg Go inferred partition <code>amount=7</code> for the mixed file. A scan for <code>amount IS NULL</code> skipped it and returned zero rows where one should match. <a href="https://github.com/apache/iceberg-go/pull/2729#issuecomment-7235193123">Iceberg Go review</a></p>
-    <p>In DataFusion, two rows could legally share the nullable <code>UNIQUE</code> key <code>(1, NULL)</code>. The rows tied on the first three sort columns, so the final column had to break the tie. With the same two-row CSV, the base commit kept the sort and returned <code>1, 2</code>. The PR removed it and returned <code>2, 1</code>. Distinct keys would have hidden the regression. <a href="https://github.com/apache/datafusion/pull/27597#issuecomment-7036916326">DataFusion review</a></p>
-    <h2>2. Change the object after the lookup.</h2>
-    <p>HBase selected cache entry A for eviction. Another write replaced it with B under the same key. Eviction removed B but subtracted A’s size. Checking that the key disappeared would pass. Pause after selection, replace A with a <em>larger</em> B, then resume and check the memory counter after the cache is empty. <a href="https://github.com/apache/hbase/pull/8939#issuecomment-7234199937">HBase review</a></p>
-    <h2>3. Fail after the write, before the reply.</h2>
-    <p>In Iceberg Go, drop the catalog’s reply <em>after</em> the write commits and let the retry window expire. The catalog should contain exactly one write, and the client should report that the outcome is unknown. <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7106623743">Reproduction</a> · <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7136908103">Author’s fix</a></p>
-    <h2>4. Name the baseline behind a performance claim.</h2>
-    <p>In Flink, I asked whether an event ID could be reused after restoring state written by an older release. I hadn’t tested the upgrade. The author reproduced the overwrite using a Flink 2.3.0 savepoint. Skipping occupied IDs cost about 30% against the PR’s faster implementation. Against main, the guarded version was still faster on RocksDB in the event-time workload with <code>within</code> (8.1–9.4 vs. 5.2–6.2 operations per millisecond). The author added the guard. <a href="https://github.com/apache/flink/pull/30022#issuecomment-7035073896">Upgrade question</a> · <a href="https://github.com/apache/flink/pull/30022#issuecomment-7037952294">Author’s reproduction</a> · <a href="https://github.com/apache/flink/pull/30022#issuecomment-7220882813">Corrected comparison</a></p>
-    <p>I use arc9 to give a fresh Codex session the code and a review question. <a href="https://github.com/shihchengwei-lab/arc-9">arc9 review rules</a></p>
-  </details>
-</main>
+<title>I reviewed 289 pull requests with AI and commented on 86</title>
+<link rel="canonical" href="https://shihchengwei-lab.github.io/">
 <script>
-  if (new URLSearchParams(location.search).get("from") === "upwork") {
-    document.getElementById("portfolio-link").href = "../upwork/#patterns";
-  }
+  const anchors = new Map([["#patterns", "#essay"], ["#patterns-title", "#essay-title"], ["#arc9-title", "#before-posting"]]);
+  location.replace("../" + location.search + (anchors.get(location.hash) || location.hash));
 </script>
-</body>
+<noscript><meta http-equiv="refresh" content="0; url=../"></noscript>
+</head>
+<body><a href="../">Read the essay on the homepage</a></body>
 </html>
