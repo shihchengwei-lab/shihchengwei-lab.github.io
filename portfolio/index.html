@@ -6,7 +6,7 @@
 <link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="description" content="I verified AI findings across 289 open-source PR reviews, posted feedback on 86, and saw authors or maintainers confirm or act on 61.">
+<meta name="description" content="I verified AI findings across 292 open-source PR reviews, posted feedback on 88, and saw authors or maintainers confirm or act on 65.">
 <title>Verified AI Findings for Open-Source Maintainers | shihchengwei-lab</title>
 <link rel="canonical" href="https://shihchengwei-lab.github.io/portfolio/">
 <meta property="og:type" content="website">
@@ -27,16 +27,16 @@
     <p class="eyebrow">Open-source review portfolio</p>
     <h1>I verify AI findings before they reach <span>open-source maintainers.</span></h1>
     <p class="intro">In Apache Hudi, I showed how two rows with the same key slipped past a duplicate check. After the fix, a project member reran my example. Hudi rejected the write and left the table empty.</p>
-    <p class="intro">I reviewed 289 pull requests and posted feedback on 86. Authors or maintainers confirmed the behavior or acted on my feedback on 61 of those PRs.</p>
+    <p class="intro">I reviewed 292 pull requests and posted feedback on 88. Authors or maintainers confirmed the behavior or acted on my feedback on 65 of those PRs.</p>
     <a class="essay-feature" href="../">
-      <small>Read the essay</small><br>
+      <small>Read the essay based on the first 289 reviews</small><br>
       <strong>I reviewed 289 pull requests with AI and commented on 86</strong>
     </a>
     <div class="hero-actions"><a class="button" href="#cases">Read the five selected cases</a></div>
     <div class="stats" aria-label="Review outcome summary">
-      <div><strong>289</strong><p>Pull requests reviewed</p></div>
-      <div><strong>86</strong><p>PRs with public feedback</p></div>
-      <div><strong>61 <small>of 86</small></strong><p>Confirmed or acted on</p></div>
+      <div><strong>292</strong><p>Pull requests reviewed</p></div>
+      <div><strong>88</strong><p>PRs with public feedback</p></div>
+      <div><strong>65 <small>of 88</small></strong><p>Confirmed or acted on</p></div>
     </div>
   </div>
 </header>
@@ -99,16 +99,16 @@
     </p>
   </section>
   <section class="section" id="reviews" aria-labelledby="review-title" tabindex="-1">
-    <p class="eyebrow">December 14, 2026 snapshot</p>
-    <h2 id="review-title">All 289 reviews</h2>
+    <p class="eyebrow">December 16, 2026 snapshot</p>
+    <h2 id="review-title">All 292 reviews</h2>
     <p class="section-intro">Each row links to one PR and, where I commented, to the original discussion.</p>
-    <p class="section-intro">I count each primary PR once and exclude follow-up PRs and standalone issues. “Confirmed or acted on” includes acknowledgments of the reported behavior, fixes, test changes and documented limitations. A review can be closed while the PR is still open.</p>
+    <p class="section-intro">I count each primary PR once and exclude follow-up PRs and standalone issues. “Confirmed or acted on” includes acknowledgments of the reported behavior, fixes, test changes and documented limitations. An author may confirm the behavior and still consider it outside the scope of the PR. I track review outcomes separately from whether a PR merges.</p>
     <p class="section-intro">I used <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a>, the open-source tool I built for this workflow, for five reviews in December 2026. In the <a href="https://github.com/shihchengwei-lab/quota-karma/blob/v0.1.0/docs/statistics.md">first 284 reviews</a>, evidence supported my findings on 64 of the 85 PRs where I commented. Four relied on my own reproductions alone.</p>
     <div class="legend" aria-label="Outcome counts">
-      <span class="status confirmed"><b>61</b> confirmed or acted on</span>
-      <span class="status pending"><b>13</b> follow-up pending</span>
+      <span class="status confirmed"><b>65</b> confirmed or acted on</span>
+      <span class="status pending"><b>11</b> follow-up pending</span>
       <span class="status closed"><b>12</b> closed, unconfirmed</span>
-      <span class="status quiet"><b>203</b> no comment</span>
+      <span class="status quiet"><b>204</b> no comment</span>
     </div>
     <div class="directory">
       <form role="search" id="filters" aria-label="Filter the review index" hidden>
@@ -122,10 +122,30 @@
           <span id="shortcut-help"><kbd>j</kbd> / <kbd>k</kbd> to move between rows. <kbd>/</kbd> to search.</span>
         </p>
       </form>
-      <p class="count" id="count" role="status" tabindex="-1">289 of 289 reviews match</p>
+      <p class="count" id="count" role="status" tabindex="-1">292 of 292 reviews match</p>
       <table id="commented-reviews" aria-label="Reviews with public comments">
         <thead><tr><th scope="col">Pull request</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
         <tbody>
+<tr data-project="apache/kafka" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/apache/kafka/pull/24500">Apache Kafka <span>#24500</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/apache/kafka/pull/24500#issuecomment-7396495436" aria-label="Review comment on Apache Kafka #24500">Review comment</a> &middot; <a href="https://github.com/apache/kafka/commit/5528ded5f2a125d3a39da459789432670a129501">Fix and tests</a></td>
+</tr>
+<tr data-project="go-git/go-git" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/go-git/go-git/pull/2685">go-git <span>#2685</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/go-git/go-git/pull/2685#issuecomment-7405829400" aria-label="Review comment on go-git #2685">Review comment</a> &middot; <a href="https://github.com/go-git/go-git/commit/8d2afdab35b8bc04fd4c3c767d4708d00209c8b6">Fix and tests</a></td>
+</tr>
+<tr data-project="apache/spark" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/apache/spark/pull/61289">Apache Spark <span>#61289</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/apache/spark/pull/61289#issuecomment-7551858200" aria-label="Review comment on Apache Spark #61289">Review comment</a> &middot; <a href="https://github.com/apache/spark/pull/61289#issuecomment-7739413519">Author reply (pre-existing issue)</a></td>
+</tr>
+<tr data-project="apache/paimon" data-status="confirmed">
+  <td><a class="pr" href="https://github.com/apache/paimon/pull/11948">Apache Paimon <span>#11948</span></a></td>
+  <td><span class="status confirmed">Confirmed or acted on</span></td>
+  <td><a href="https://github.com/apache/paimon/pull/11948#issuecomment-7740658509" aria-label="Review comment on Apache Paimon #11948">Review comment</a> &middot; <a href="https://github.com/apache/paimon/pull/11948#issuecomment-7743810768">Author reply</a> &middot; <a href="https://github.com/apache/paimon/commit/9c8d2d6868c2ee14f2d845ad415d2635f4bf1d6c">Fix and tests</a></td>
+</tr>
 <tr data-project="apache/arrow" data-status="confirmed">
   <td><a class="pr" href="https://github.com/apache/arrow/pull/55660">Apache Arrow <span>#55660</span></a></td>
   <td><span class="status confirmed">Confirmed or acted on</span></td>
@@ -374,7 +394,7 @@
 <tr data-project="apache/iotdb" data-status="confirmed">
   <td><a class="pr" href="https://github.com/apache/iotdb/pull/19545">Apache IoTDB <span>#19545</span></a></td>
   <td><span class="status confirmed">Confirmed or acted on</span></td>
-  <td><a href="https://github.com/apache/iotdb/pull/19545#issuecomment-7435819686" aria-label="Review comment on Apache IoTDB #19545">Review comment</a></td>
+  <td><a href="https://github.com/apache/iotdb/pull/19545#issuecomment-7435819686" aria-label="Review comment on Apache IoTDB #19545">Review comment</a> &middot; <a href="https://github.com/apache/iotdb/pull/19545#issuecomment-7436301022">Author reply and fix</a></td>
 </tr>
 <tr data-project="apache/trafficserver" data-status="confirmed">
   <td><a class="pr" href="https://github.com/apache/trafficserver/pull/14267">Apache Traffic Server <span>#14267</span></a></td>
@@ -419,7 +439,7 @@
 <tr data-project="huggingface/transformers" data-status="confirmed">
   <td><a class="pr" href="https://github.com/huggingface/transformers/pull/51789">Transformers <span>#51789</span></a></td>
   <td><span class="status confirmed">Confirmed or acted on</span></td>
-  <td><a href="https://github.com/huggingface/transformers/pull/51789#issuecomment-7523331045" aria-label="Review comment on Transformers #51789">Review comment</a></td>
+  <td><a href="https://github.com/huggingface/transformers/pull/51789#issuecomment-7523331045" aria-label="Review comment on Transformers #51789">Review comment</a> &middot; <a href="https://github.com/huggingface/transformers/pull/51789#issuecomment-7533352500">Author reply (by design)</a></td>
 </tr>
 <tr data-project="huggingface/transformers" data-status="confirmed">
   <td><a class="pr" href="https://github.com/huggingface/transformers/pull/51852">Transformers <span>#51852</span></a></td>
@@ -430,6 +450,11 @@
   <td><a class="pr" href="https://github.com/sympy/sympy/pull/31746">SymPy <span>#31746</span></a></td>
   <td><span class="status confirmed">Confirmed or acted on</span></td>
   <td><a href="https://github.com/sympy/sympy/pull/31746#issuecomment-7683246436" aria-label="Review comment on SymPy #31746">Review comment</a> &middot; <a href="https://github.com/sympy/sympy/pull/31746#issuecomment-7683777247" aria-label="Author reply on SymPy #31746">Author reply</a> &middot; <a href="https://github.com/sympy/sympy/commit/7f5c8b2d43708d6c67c6a5d9f3932f057951fbd3">Fix and tests</a></td>
+</tr>
+<tr data-project="apache/superset" data-status="pending">
+  <td><a class="pr" href="https://github.com/apache/superset/pull/47600">Apache Superset <span>#47600</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/apache/superset/pull/47600#issuecomment-7742064735" aria-label="Review comment on Apache Superset #47600">Review comment</a></td>
 </tr>
 <tr data-project="etcd-io/etcd" data-status="pending">
   <td><a class="pr" href="https://github.com/etcd-io/etcd/pull/22850">etcd <span>#22850</span></a></td>
@@ -470,21 +495,6 @@
   <td><a class="pr" href="https://github.com/apache/flink/pull/30242">Apache Flink <span>#30242</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
   <td><a href="https://github.com/apache/flink/pull/30242#issuecomment-7378478534" aria-label="Review comment on Apache Flink #30242">Review comment</a></td>
-</tr>
-<tr data-project="apache/kafka" data-status="pending">
-  <td><a class="pr" href="https://github.com/apache/kafka/pull/24500">Apache Kafka <span>#24500</span></a></td>
-  <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/apache/kafka/pull/24500#issuecomment-7396495436" aria-label="Review comment on Apache Kafka #24500">Review comment</a></td>
-</tr>
-<tr data-project="go-git/go-git" data-status="pending">
-  <td><a class="pr" href="https://github.com/go-git/go-git/pull/2685">go-git <span>#2685</span></a></td>
-  <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/go-git/go-git/pull/2685#issuecomment-7405829400" aria-label="Review comment on go-git #2685">Review comment</a></td>
-</tr>
-<tr data-project="apache/spark" data-status="pending">
-  <td><a class="pr" href="https://github.com/apache/spark/pull/61289">Apache Spark <span>#61289</span></a></td>
-  <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/apache/spark/pull/61289#issuecomment-7551858200" aria-label="Review comment on Apache Spark #61289">Review comment</a></td>
 </tr>
 <tr data-project="llvm/llvm-project" data-status="pending">
   <td><a class="pr" href="https://github.com/llvm/llvm-project/pull/249974">LLVM <span>#249974</span></a></td>
@@ -559,10 +569,15 @@
         </tbody>
       </table>
       <details class="quiet-reviews" id="quiet-reviews">
-        <summary>No comment (<span id="quiet-count">203</span>)</summary>
+        <summary>No comment (<span id="quiet-count">204</span>)</summary>
         <table aria-label="Reviews without public comments">
           <thead><tr><th scope="col">Pull request</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
           <tbody>
+<tr data-project="clickhouse/clickhouse" data-status="quiet">
+  <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/141730">ClickHouse <span>#141730</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
 <tr data-project="apache/airflow" data-status="quiet">
   <td><a class="pr" href="https://github.com/apache/airflow/pull/77489">Apache Airflow <span>#77489</span></a></td>
   <td><span class="status quiet">No comment</span></td>
