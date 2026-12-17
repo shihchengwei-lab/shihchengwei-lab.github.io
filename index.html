@@ -7,20 +7,20 @@
 <meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
 <meta name="google-site-verification" content="W1dE5_fyTxUAzvA2rSfyXtRws6l-Tx2MtWUem3G_gtU">
-<title>I reviewed 289 pull requests with AI and commented on 86</title>
+<title>How to Verify AI-Generated Code Review Findings Before Posting Them</title>
 <link rel="canonical" href="https://shihchengwei-lab.github.io/">
-<meta name="description" content="One duplicate row, a flawed test and a question I could have answered myself. How I decide which AI findings to send to open-source maintainers.">
+<meta name="description" content="Compare a change with the original code, catch mistakes in your own tests and decide which findings to post. Five examples from 289 open-source pull requests.">
 <meta property="og:type" content="article">
-<meta property="og:title" content="I reviewed 289 pull requests with AI and commented on 86">
-<meta property="og:description" content="One duplicate row, a flawed test and a question I could have answered myself. How I decide which AI findings to send to open-source maintainers.">
+<meta property="og:title" content="How to Verify AI-Generated Code Review Findings Before Posting Them">
+<meta property="og:description" content="Compare a change with the original code, catch mistakes in your own tests and decide which findings to post. Five examples from 289 open-source pull requests.">
 <meta property="og:url" content="https://shihchengwei-lab.github.io/">
 <meta property="og:image" content="https://shihchengwei-lab.github.io/essay-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="I reviewed 289 pull requests with AI and commented on 86. Each dot represents one review.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="I reviewed 289 pull requests with AI and commented on 86">
-<meta name="twitter:description" content="One duplicate row, a flawed test and a question I could have answered myself. How I decide which AI findings to send to open-source maintainers.">
+<meta name="twitter:title" content="How to Verify AI-Generated Code Review Findings Before Posting Them">
+<meta name="twitter:description" content="Compare a change with the original code, catch mistakes in your own tests and decide which findings to post. Five examples from 289 open-source pull requests.">
 <meta name="twitter:image" content="https://shihchengwei-lab.github.io/essay-preview.png">
 <meta name="twitter:image:alt" content="I reviewed 289 pull requests with AI and commented on 86. Each dot represents one review.">
 <script>
@@ -44,63 +44,58 @@
 </header>
 <main class="wrap" id="main" tabindex="-1">
   <article class="review-essay" id="essay" aria-labelledby="essay-title">
-    <p class="eyebrow">Field notes · December 14, 2026</p>
-    <h1 id="essay-title">I reviewed 289 pull requests with AI and commented on 86</h1>
+    <p class="eyebrow">Code review guide · December 17, 2026</p>
+    <h1 id="essay-title">How to Verify AI-Generated Code Review Findings Before Posting Them</h1>
+    <p>Lessons from reviewing 289 open-source pull requests with AI.</p>
     <h2 id="tldr">TL;DR</h2>
     <ul class="takeaways" aria-labelledby="tldr">
-      <li>On 60 of the 86 PRs I commented on, an author or maintainer confirmed the behavior or acted on my feedback.</li>
-      <li>I reproduced bugs I chose not to report. I also reported a bug that turned out to be a flaw in my own test.</li>
-      <li>Before posting, I now ask two questions. <em>What can I still verify on my own? What could the author do with my result?</em></li>
+      <li>Run the same example before and after the change. If both fail, check whether the PR promises to fix that case.</li>
+      <li>Try to prove your test wrong. Follow the real system through cleanup and inspect what it leaves behind.</li>
+      <li>Test what you can. Ask the author about trade-offs only the project can settle.</li>
     </ul>
-    <p>Row 56 showed up twice. I’d seen it before I saved my place in a dataset, and there it was again when I resumed reading. Codex had flagged the possibility of duplicates. Now I had one in front of me. I kept it out of the pull request.</p>
 
-    <h2 id="workflow">What I ask AI to do</h2>
-    <p>I start with a change a user could notice. I give a fresh Codex session the code and a question about what should happen. I use <a href="https://github.com/shihchengwei-lab/arc-9">arc9</a> to keep my first impression and other reviewers’ opinions out of that pass.</p>
-    <p>Then I look for a reason the finding might be wrong. Can I trigger it through the public interface? Does the same input fail before the change? I run a small example in isolation when I can, check the project’s promises and look for an existing report. That last check mattered for row 56.</p>
-    <p>I turned this workflow into <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a> for the last five reviews in this set. It lets me save a finding and the test that demonstrates it without drafting a public comment.</p>
+    <h2 id="workflow">Turn the AI’s claim into a test</h2>
+    <p>“Row 56 showed up twice” is an observation. “This PR makes the reader repeat rows” is a claim about the cause. You need a comparison to get from one to the other.</p>
+    <p>Start with the behavior a user relies on. Give the AI the change and a concrete question. Leave your preferred explanation out of the first pass. Try this prompt.</p>
+    <blockquote>When I resume reading a shuffled dataset from a checkpoint, can I get a row I’ve already read? Find the smallest example that uses the public API. Show where the project defines the expected behavior and what result would disprove your explanation.</blockquote>
+    <p>Run the example on the commit the PR started from and on the proposed change. Keep the input and settings fixed. Record both commit IDs and results. Keep the AI’s prediction separate from what you observed.</p>
 
-    <h2>Did the fix introduce the duplicates?</h2>
-    <p>The author of a <a href="https://github.com/huggingface/datasets/pull/9351">Hugging Face Datasets change</a> wanted to fix a crash when resuming a shuffled dataset. Codex spotted a gap in the test coverage. The new test checked for duplicates with data from Python. The author’s example read Parquet files. Would the same rows come back twice there?</p>
-    <p>I ran the example with two workers reading 1,200 shuffled rows from four files. I recorded every row ID before and after the checkpoint. The old version crashed. The proposed fix reached the end, but 15 IDs appeared on both sides of the checkpoint.</p>
-    <p>How many would the old version have repeated if it had made it past the crash?</p>
-    <p>I kept both workers and set <code>max_buffer_input_shards</code> to <code>1</code> so the reader would stop interleaving files. Both versions finished. Both repeated 38 IDs, in exactly the same order. I could reproduce duplicates without the patch. I still couldn’t tell whether the patch affected the 15 repeats in the original run.</p>
-    <p>Someone had already <a href="https://github.com/huggingface/datasets/issues/7901#issuecomment-5259935685">traced the replay</a>. On restart, the reader backs up and skips the number of rows it already delivered. The shuffle buffer refills in a different order, so skipping the same number can skip different rows. I saved the example for testing a future fix. The author already had a crash to fix, and the project already had a report explaining the duplicates.</p>
+    <h2>Compare the same input on both versions</h2>
+    <p>In a <a href="https://github.com/huggingface/datasets/pull/9351">Hugging Face Datasets change</a>, the author was fixing a crash on resume. The new test used Python data. The reported crash involved Parquet files. I read the Parquet files with two workers, four files and 1,200 shuffled rows, recording row IDs on both sides of the checkpoint.</p>
+    <p><strong>First run.</strong> The old version crashed. The proposed fix finished, but 15 IDs appeared twice, including row 56. The crash left me with no count to compare against.</p>
+    <p><strong>Control run.</strong> I set <code>max_buffer_input_shards</code> to <code>1</code> on both versions to stop the reader from interleaving files. Both finished. Both repeated the same 38 IDs in the same order.</p>
+    <p>That showed duplicates could occur without the patch. It still didn’t tell me whether the patch affected the original 15 repeats. Someone had already <a href="https://github.com/huggingface/datasets/issues/7901#issuecomment-5259935685">traced the replay</a>. I saved the example and left the PR alone.</p>
+    <p>If the PR promises to prevent duplicates, the same result on both versions would be worth reporting. It would show the fix still misses a case.</p>
 
-    <h2>Could my test be wrong?</h2>
-    <p>On Apache Felix, I thought I’d found a service that nobody released during shutdown. I even had a fix. Adding one call to <code>close()</code> made my failing test and three existing tests pass. I posted the test and suggested the change. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My Felix review</a></p>
-    <p>I’d simulated part of the shutdown sequence myself. My test sent an <code>ADDED</code> event on another thread while a dependency was stopping. By the time the handler ran, the dependency’s entry was gone, so the handler returned early. That’s where my test stopped watching.</p>
-    <p>The real service tracker also sends a <code>REMOVED</code> event for the <em>same object</em>. That handler releases the service. The author added the missing event to the test and checked the timing with the real tracker. Both showed that Felix released the service without my extra call. I acknowledged the mistake. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests</a> · <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up</a></p>
-    <p>Today I’d ask Codex to trace that object through shutdown and list every callback the real tracker sends. I’d compare the list with my test before proposing a fix.</p>
+    <h2>Check the events your test leaves out</h2>
+    <p>For a suspected resource leak, follow one object from acquisition through shutdown. List every event the real component sends for that object. Compare the list with your test, then repeat the test with the real component if you can.</p>
+    <p>I got this wrong on Apache Felix. My test sent <code>ADDED</code> while a dependency was stopping. The handler returned early. I stopped watching there, suggested adding <code>close()</code> and showed that it made the test pass. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My Felix review</a></p>
+    <p>The real tracker later sent <code>REMOVED</code> for the same object. That handler released the service. The author added the missing event to my test and checked the timing with the real tracker. Both showed the original code already released the service. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests</a> · <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up</a></p>
 
-    <h2>Could I answer my own question?</h2>
-    <p>On Apache Kafka, I asked who closed a set of indexes if restoring a cache failed. I’d already described how to find out. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7008198647">My Kafka review</a></p>
-    <p>During recovery, Kafka could evict an entry and schedule its indexes for deletion. If restoring the next entry failed, shutdown cancelled the task. Cleanup then walked the cache, but the evicted entry was gone.</p>
-    <p>The author confirmed the leak, fixed it and added a regression test. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7015714823">Author’s fix and test</a></p>
-    <p>Reading my comment again, I can see the test I’d ask Codex to help me write today. Keep a reference to the evicted indexes, force the next restore to fail before deletion runs, then check whether the indexes are still open after cleanup. I could have sent the author the result.</p>
+    <h2>Check what remains after an error</h2>
+    <p>Imagine a database that saves the first row, then rejects the second as a duplicate. A test that checks only for a duplicate-key error passes. If the write must succeed or fail as a whole, you also need to read the table back.</p>
+    <p>In Apache Hudi, the duplicate check skipped rows with a null key field. To test the write, start with an empty table, submit two copies of <code>(8, NULL)</code> in one statement and count the stored rows by <code>_hoodie_record_key</code>. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">SQL and observed result</a></p>
+    <p>My run stored the same key twice. After the fix, a project member reran the statement and checked both outcomes. The write raised a duplicate-key error <em>and the table stayed empty</em>. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix</a></p>
 
-    <h2>What would a broken fix still get right?</h2>
-    <p>Apache Hudi gave me a chance to take that extra step. Its duplicate check skipped rows with a null key field, but its writer accepted them. I sent two copies of <code>(8, NULL)</code> to an empty table, then counted the stored rows by <code>_hoodie_record_key</code>. The same key appeared twice. I posted the SQL, the key and the count. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">SQL and observed result</a></p>
-    <p>Imagine a writer that saves the first row and throws an exception on the second. A test that only expects a duplicate-key error would pass. How would I know whether the first row was still there?</p>
-    <p>After the fix, a project member reran my statement and read the table back. The write raised a duplicate-key error <em>and left the table empty</em>. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix</a></p>
+    <h2>Decide which questions to send</h2>
+    <p><strong>Can an experiment settle it?</strong> In Apache Kafka, I asked who closed an evicted entry’s indexes if the next cache restore failed. Shutdown cancelled the scheduled deletion, and cleanup walked a cache that no longer held the entry. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7008198647">My Kafka review</a></p>
+    <p>Here’s the test I could have run before asking. Keep a reference to the indexes, force the next restore to fail before deletion runs, then check whether the indexes are still open after shutdown. The author confirmed the leak and added a regression test. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7015714823">Author’s fix and test</a></p>
+    <p><strong>Does the project need to choose a policy?</strong> In Apache Pinot, a user wanted to move data between clusters without the offsets that tell the destination where to resume reading. My test showed that the upload succeeded, but repair failed when it tried to read the missing position. <a href="https://github.com/apache/pinot/issues/20396">Original migration request</a> · <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7223673877">My Pinot review and test</a></p>
+    <p>Restarting at the earliest available position could replay records. Starting at the latest could skip messages. A test could demonstrate either risk. The author chose to pause repair for that partition, let the others continue and leave the restart position to the operator. <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7229459595">Author’s reasoning</a> · <a href="https://github.com/apache/pinot/commit/51ef06e40b5f2b61d53a69b85ee4a9d6cdd3584e">Change and tests</a></p>
 
-    <h2>Who decides where to resume?</h2>
-    <p>In Hudi, I knew what I wanted to find in the table. In Apache Pinot, I could make the failure happen, but I didn’t know what a successful recovery should look like.</p>
-    <p>A user wanted to copy compacted data segments between clusters. The files had lost their stream offsets, the positions that tell Pinot where to resume reading. The destination had no copy of those offsets. <a href="https://github.com/apache/pinot/issues/20396">Original migration request</a></p>
-    <p>In a controller test, I uploaded a segment with both offsets missing. The upload returned HTTP 200 and Pinot marked the segment <code>ONLINE</code>. When I ran partition repair, it failed while parsing the missing offset and created no successor segment. I posted the test and asked how Pinot should handle the missing position. <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7223673877">My Pinot review and test</a></p>
-    <p>The author explained the choice. Restart at the earliest retained position and Pinot could replay records already committed. Restart at the latest and it could skip messages that arrived after the uploaded segment ended. The author chose to log an error, skip repair for that partition and let healthy partitions continue. An operator could then supply the offset or explicitly reset the position. <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7229459595">Author’s reasoning</a> · <a href="https://github.com/apache/pinot/commit/51ef06e40b5f2b61d53a69b85ee4a9d6cdd3584e">Change and tests</a></p>
-    <p>I could write a test for any of those outcomes. Choosing the expected result meant deciding which risks operators could accept. That was a decision for the project.</p>
+    <h2 id="before-posting">Write a comment the author can use</h2>
+    <p>Give the author a way to repeat the result, the reason it matters for this change and the decision you still need. Here’s how I’d phrase the Pinot question today.</p>
+    <blockquote>In a controller test, I uploaded a segment with both offsets missing. The upload returned HTTP 200 and marked the segment <code>ONLINE</code>. Partition repair then failed while parsing the missing offset and created no successor segment. Should repair skip this partition until an operator supplies a position? Picking either end of the stream risks replaying or losing records.</blockquote>
+    <p>Before you post, ask yourself two questions. <em>What can I still verify on my own? What could the author do with my result?</em></p>
 
-    <h2>What the numbers can tell you</h2>
+    <h2>Where these examples came from</h2>
     <figure class="review-chart" aria-label="Of 289 reviews, 86 had public feedback and 203 had no comment.">
       <div class="review-bar" aria-hidden="true"></div>
       <figcaption><span><b>86</b> with feedback</span><span><b>203</b> without a comment</span></figcaption>
     </figure>
-    <p>I chose the projects and decided which findings to post. The 203 reviews without a comment include both clean reviews and findings like row 56. I didn’t run a human-only comparison, so these numbers can’t tell us how accurate Codex was or whether it outperformed a reviewer working alone.</p>
-    <p>In the <a href="https://github.com/shihchengwei-lab/quota-karma/blob/v0.1.0/docs/statistics.md">first 284 reviews</a>, I commented on 85 PRs. The evidence supported a finding on 64 of those 85 (75.3%). Four rested on my own reproductions alone. Across all 289 reviews, I counted 60 PRs where the project confirmed the behavior or took action, including decisions to document a limitation. A response doesn’t mean a fix shipped.</p>
-
-    <h2 id="before-posting">Before sending the comment</h2>
-    <p>In Kafka, I owed the author one more experiment. In Pinot, I had a decision to put to the author. And when row 56 came back, the answer I needed was already in the issue tracker.</p>
-    <p>Before I post, I ask myself two questions. <em>What can I still verify on my own? Once I’ve done that, what could the author do with my result?</em></p>
+    <p>As of December 14, 2026, I’d reviewed 289 PRs with Codex and commented on 86. At the time, I counted 60 where an author or maintainer confirmed the behavior or took action, including documenting a limitation. The 203 without a comment include clean reviews and findings like row 56. The live portfolio now separates explicit responses from later changes that match a report.</p>
+    <p>I chose the projects and which findings to post. These counts can’t tell you how often Codex was right or how a reviewer working alone would have done.</p>
+    <p>I used <a href="https://github.com/shihchengwei-lab/arc-9">arc9</a> for an independent first pass and tried <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a> on the last five reviews. It lets you save a finding and its test without drafting a public comment.</p>
   </article>
   <section class="section resources" id="tools" aria-labelledby="tools-heading">
     <h2 id="tools-heading">Try the workflow or check the evidence</h2>
@@ -110,6 +105,7 @@
   </section>
   <details class="review-patterns further-reading">
     <summary>More examples and sources</summary>
+    <p>In the <a href="https://github.com/shihchengwei-lab/quota-karma/blob/v0.1.0/docs/statistics.md">first 284 reviews</a>, I commented on 85 PRs. The evidence supported a finding on 64 of those 85 (75.3%). Four rested on my own reproductions alone.</p>
     <p>Of the five reviews I ran with Quota Karma, I posted on just one, <a href="https://github.com/sympy/sympy/pull/31746#issuecomment-7683246436">a SymPy change</a> where two examples showed the solver returning invalid answers in one case and losing valid ones in the other.</p>
     <h2>1. Give the shortcut two inputs it can’t tell apart.</h2>
     <p>Parquet computes min/max over non-null values, so <code>[7, 7]</code> and <code>[NULL, 7]</code> both have bounds of <code>7</code>. Iceberg Go inferred partition <code>amount=7</code> for the mixed file. A scan for <code>amount IS NULL</code> skipped it and returned zero rows where one should match. <a href="https://github.com/apache/iceberg-go/pull/2729#issuecomment-7235193123">Iceberg Go review</a></p>
