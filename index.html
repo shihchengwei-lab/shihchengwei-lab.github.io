@@ -34,7 +34,7 @@
   followOldBookmark();
   addEventListener("hashchange", followOldBookmark);
 </script>
-<link rel="stylesheet" href="./site.css?v=essay1">
+<link rel="stylesheet" href="./site.css?v=essay2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -46,11 +46,12 @@
   <article class="review-essay" id="essay" aria-labelledby="essay-title">
     <p class="eyebrow">Field notes · December 14, 2026</p>
     <h1 id="essay-title">I reviewed 289 pull requests with AI and commented on 86</h1>
-    <p class="lede">On 60 of those 86 pull requests, an author or maintainer confirmed the behavior or acted on my feedback. The harder call was often whether to comment at all.</p>
-    <figure class="review-chart" aria-label="Of 289 reviews, 86 had public feedback and 203 had no comment.">
-      <div class="review-bar" aria-hidden="true"></div>
-      <figcaption><span><b>86</b> with feedback</span><span><b>203</b> without a comment</span></figcaption>
-    </figure>
+    <h2 id="tldr">TL;DR</h2>
+    <ul class="takeaways" aria-labelledby="tldr">
+      <li>On 60 of the 86 PRs I commented on, an author or maintainer confirmed the behavior or acted on my feedback.</li>
+      <li>I reproduced bugs I chose not to report. I also reported a bug that turned out to be a flaw in my own test.</li>
+      <li>Before posting, I now ask two questions. <em>What can I still verify on my own? What could the author do with my result?</em></li>
+    </ul>
     <p>Row 56 showed up twice. I’d seen it before I saved my place in a dataset, and there it was again when I resumed reading. Codex had flagged the possibility of duplicates. Now I had one in front of me. I kept it out of the pull request.</p>
 
     <h2 id="workflow">What I ask AI to do</h2>
@@ -90,6 +91,10 @@
     <p>I could write a test for any of those outcomes. Choosing the expected result meant deciding which risks operators could accept. That was a decision for the project.</p>
 
     <h2>What the numbers can tell you</h2>
+    <figure class="review-chart" aria-label="Of 289 reviews, 86 had public feedback and 203 had no comment.">
+      <div class="review-bar" aria-hidden="true"></div>
+      <figcaption><span><b>86</b> with feedback</span><span><b>203</b> without a comment</span></figcaption>
+    </figure>
     <p>I chose the projects and decided which findings to post. The 203 reviews without a comment include both clean reviews and findings like row 56. I didn’t run a human-only comparison, so these numbers can’t tell us how accurate Codex was or whether it outperformed a reviewer working alone.</p>
     <p>In the <a href="https://github.com/shihchengwei-lab/quota-karma/blob/v0.1.0/docs/statistics.md">first 284 reviews</a>, I commented on 85 PRs. The evidence supported a finding on 64 of those 85 (75.3%). Four rested on my own reproductions alone. Across all 289 reviews, I counted 60 PRs where the project confirmed the behavior or took action, including decisions to document a limitation. A response doesn’t mean a fix shipped.</p>
 

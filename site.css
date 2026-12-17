@@ -210,7 +210,9 @@
   .benchmark .sample-index table th:last-child { width: 7em; }
   .benchmark .revision { font-family: var(--mono); font-size: .92em; }
 
-  .review-essay .lede { color: var(--muted); }
+  .review-essay #tldr { margin-top: 1.15rem; font-size: 1rem; }
+  .takeaways { margin: 0 0 1.4rem; padding-left: 1.25rem; font-size: .96rem; }
+  .takeaways li + li { margin-top: .45rem; }
   .review-essay code { overflow-wrap: anywhere; }
   .review-chart { margin: 1.2rem 0 1.55rem; }
   .review-bar { height: .48rem; background: var(--rule); }
