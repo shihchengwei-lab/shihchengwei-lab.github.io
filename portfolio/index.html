@@ -6,7 +6,7 @@
 <link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="description" content="I reviewed 292 open-source PRs and commented on 88. Contributors acted on or confirmed my feedback on 56. I list 8 matching changes separately as inferred adoption.">
+<meta name="description" content="I reviewed 293 open-source PRs and commented on 88. Contributors acted on or confirmed my feedback on 57. I list 8 matching changes separately as inferred adoption.">
 <title>Verified AI Findings for Open-Source Maintainers | shihchengwei-lab</title>
 <link rel="canonical" href="https://shihchengwei-lab.github.io/portfolio/">
 <meta property="og:type" content="website">
@@ -32,16 +32,16 @@
     <p class="eyebrow">Open-source review portfolio</p>
     <h1>I verify AI findings before they reach <span>open-source maintainers.</span></h1>
     <p class="intro">In Apache Hudi, I showed how two rows with the same key slipped past a duplicate check. After the fix, a project member reran my example. Hudi rejected the write and left the table empty.</p>
-    <p class="intro">I reviewed 292 pull requests and posted feedback on 88. On 56 of those PRs, contributors explicitly confirmed what I reported or acted on my feedback. On 8 others, a later change matched my report, but I can’t tell whether my comment prompted it.</p>
+    <p class="intro">I reviewed 293 pull requests and posted feedback on 88. On 57 of those PRs, contributors explicitly confirmed what I reported or acted on my feedback. On 8 others, a later change matched my report, but I can’t tell whether my comment prompted it.</p>
     <a class="essay-feature" href="../">
       <small>Read the guide based on the first 289 reviews</small><br>
       <strong>How to Verify AI-Generated Code Review Findings Before Posting Them</strong>
     </a>
     <div class="hero-actions"><a class="button" href="#cases">Read the five selected cases</a></div>
     <div class="stats" aria-label="Review outcome summary">
-      <div><strong>292</strong><p>Pull requests reviewed</p></div>
+      <div><strong>293</strong><p>Pull requests reviewed</p></div>
       <div><strong>88</strong><p>PRs with public feedback</p></div>
-      <div><strong>56 <small>of 88</small></strong><p>Directly confirmed or acted on</p></div>
+      <div><strong>57 <small>of 88</small></strong><p>Directly confirmed or acted on</p></div>
       <div><strong>8 <small>of 88</small></strong><p>Inferred adoption</p></div>
     </div>
   </div>
@@ -105,21 +105,21 @@
     </p>
   </section>
   <section class="section" id="reviews" aria-labelledby="review-title" tabindex="-1">
-    <p class="eyebrow">December 16, 2026 snapshot</p>
-    <h2 id="review-title">All 292 reviews</h2>
+    <p class="eyebrow">December 20, 2026 snapshot</p>
+    <h2 id="review-title">All 293 reviews</h2>
     <p class="section-intro">Each row links to one PR and, where I commented, to the original discussion.</p>
     <p class="section-intro">I count each primary PR once, excluding follow-up PRs and standalone issues. I track whether my feedback was addressed separately from whether the PR merged.</p>
-    <p class="section-intro"><strong>Direct confirmation or action.</strong> On 48 PRs, contributors explicitly took up my feedback through code, tests, documentation or a follow-up issue. On 8 more, they confirmed the behavior without adopting a change. A test can rule out a suspected bug, as it did in <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">Apache Felix</a>.</p>
+    <p class="section-intro"><strong>Direct confirmation or action.</strong> On 49 PRs, contributors explicitly took up my feedback through code, tests, documentation or a follow-up issue. On 8 more, they confirmed the behavior without adopting a change. A test can rule out a suspected bug, as it did in <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">Apache Felix</a>.</p>
     <p class="section-intro"><strong>Inferred adoption.</strong> On 8 separate PRs, a later fix or test matched my exact case and I found no earlier report of it. The connection is uncertain. For example, on <a href="https://github.com/ClickHouse/ClickHouse/pull/135384#discussion_r4733030902">ClickHouse #135384</a>, a bot also reported the problem after my comment and before the fix.</p>
     <p class="section-intro">I list independent evidence separately when someone else documented or fixed the same issue without a clear link to my review.</p>
     <p class="section-intro">I used <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a>, the open-source tool I built for this workflow, for five reviews in December 2026. The <a href="https://github.com/shihchengwei-lab/quota-karma/blob/v0.1.0/docs/statistics.md">earlier study of 284 reviews</a> measured technical evidence, including my own reproductions.</p>
     <div class="legend" aria-label="Outcome counts">
-      <span class="status direct"><b>56</b> directly confirmed or acted on</span>
+      <span class="status direct"><b>57</b> directly confirmed or acted on</span>
       <span class="status inferred"><b>8</b> inferred adoptions</span>
       <span class="status independent"><b>3</b> independently corroborated</span>
-      <span class="status pending"><b>11</b> follow-up pending</span>
+      <span class="status pending"><b>10</b> follow-up pending</span>
       <span class="status closed"><b>10</b> closed without confirmation</span>
-      <span class="status quiet"><b>204</b> no comment</span>
+      <span class="status quiet"><b>205</b> no comment</span>
     </div>
     <div class="directory">
       <form role="search" id="filters" aria-label="Filter the review index" hidden>
@@ -133,10 +133,15 @@
           <span id="shortcut-help"><kbd>j</kbd> / <kbd>k</kbd> to move between rows. <kbd>/</kbd> to search.</span>
         </p>
       </form>
-      <p class="count" id="count" role="status" tabindex="-1">292 of 292 reviews match</p>
+      <p class="count" id="count" role="status" tabindex="-1">293 of 293 reviews match</p>
       <table id="commented-reviews" aria-label="Reviews with public comments">
         <thead><tr><th scope="col">Pull request</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
         <tbody>
+<tr data-project="apache/superset" data-status="direct">
+  <td><a class="pr" href="https://github.com/apache/superset/pull/47600">Apache Superset <span>#47600</span></a></td>
+  <td><span class="status direct">Feedback adopted</span></td>
+  <td><a href="https://github.com/apache/superset/pull/47600#issuecomment-7742064735" aria-label="Review comment on Apache Superset #47600">Review comment</a> &middot; <a href="https://github.com/apache/superset/pull/47600#issuecomment-7757929349">Author reply</a></td>
+</tr>
 <tr data-project="apache/spark" data-status="direct">
   <td><a class="pr" href="https://github.com/apache/spark/pull/61289">Apache Spark <span>#61289</span></a></td>
   <td><span class="status direct">Behavior confirmed</span></td>
@@ -472,11 +477,6 @@
   <td><span class="status independent">Independent evidence</span></td>
   <td><a href="https://github.com/ruby/ruby/pull/20248#issuecomment-7239705987" aria-label="Review comment on Ruby #20248">Review comment</a> · <a href="https://github.com/ruby/ruby/pull/20248#issuecomment-7267900667" aria-label="Author reply on Ruby #20248">Author reply</a> &middot; <a href="https://github.com/ruby/ruby/pull/20622">Independent fix</a></td>
 </tr>
-<tr data-project="apache/superset" data-status="pending">
-  <td><a class="pr" href="https://github.com/apache/superset/pull/47600">Apache Superset <span>#47600</span></a></td>
-  <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/apache/superset/pull/47600#issuecomment-7742064735" aria-label="Review comment on Apache Superset #47600">Review comment</a></td>
-</tr>
 <tr data-project="etcd-io/etcd" data-status="pending">
   <td><a class="pr" href="https://github.com/etcd-io/etcd/pull/22850">etcd <span>#22850</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
@@ -495,7 +495,7 @@
 <tr data-project="prometheus/prometheus" data-status="pending">
   <td><a class="pr" href="https://github.com/prometheus/prometheus/pull/20585">Prometheus <span>#20585</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/prometheus/prometheus/pull/20585#issuecomment-7209453594" aria-label="Review comment on Prometheus #20585">Review comment</a></td>
+  <td><a href="https://github.com/prometheus/prometheus/pull/20585#issuecomment-7209453594" aria-label="Review comment on Prometheus #20585">Review comment</a> &middot; <a href="https://github.com/prometheus/prometheus/pull/20585#issuecomment-7792102947">Author reply</a> &middot; <a href="https://github.com/prometheus/prometheus/pull/20585#issuecomment-7873221131">Clarification</a></td>
 </tr>
 <tr data-project="go-git/go-git" data-status="pending">
   <td><a class="pr" href="https://github.com/go-git/go-git/pull/2658">go-git <span>#2658</span></a></td>
@@ -580,10 +580,15 @@
         </tbody>
       </table>
       <details class="quiet-reviews" id="quiet-reviews">
-        <summary>No comment (<span id="quiet-count">204</span>)</summary>
+        <summary>No comment (<span id="quiet-count">205</span>)</summary>
         <table aria-label="Reviews without public comments">
           <thead><tr><th scope="col">Pull request</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
           <tbody>
+<tr data-project="apache/tsfile" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/tsfile/pull/1270">Apache TsFile <span>#1270</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
 <tr data-project="clickhouse/clickhouse" data-status="quiet">
   <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/141730">ClickHouse <span>#141730</span></a></td>
   <td><span class="status quiet">No comment</span></td>
