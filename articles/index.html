@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Articles on code review · shihchengwei-lab</title>
+<meta name="description" content="Follow real open-source reviews from a suspected bug to a test, a fix and a decision about what the software promises.">
+<link rel="canonical" href="https://shihchengwei-lab.github.io/articles/">
+<link rel="stylesheet" href="../site.css?v=essay2">
+<style>
+nav{align-items:baseline}nav [aria-current]{font-weight:700;color:var(--ink)}
+ol{list-style:none;margin:1.6rem 0 0;padding:0;counter-reset:entry}
+li{counter-increment:entry;border-top:1px solid var(--rule)}
+li a{display:grid;grid-template-columns:2.1rem 1fr;gap:.3rem .5rem;padding:1.15rem 0;text-decoration:none}
+li a::before{content:counter(entry,decimal-leading-zero);font:.8rem/1.8 var(--mono);color:var(--muted)}
+li strong{font-size:1.15rem;line-height:1.3;letter-spacing:-.02em}
+li span{grid-column:2;color:var(--muted);font-size:.9rem;line-height:1.5}
+li a:hover strong,li a:focus-visible strong{text-decoration:underline}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap topbar">
+  <a class="handle" href="https://github.com/shihchengwei-lab">shihchengwei-lab</a>
+  <nav aria-label="Site navigation"><span aria-current="page">Articles</span><a href="../portfolio/">Portfolio</a></nav>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <h1>Three questions I ask in code review</h1>
+  <ol>
+    <li><a href="../"><strong>Is the bug real?</strong>
+      <span>Check an AI finding against the original code. Sometimes the missing step is in your own test.</span></a></li>
+    <li><a href="../where-to-fix/"><strong>Where can we fix it?</strong>
+      <span>Compare two robot trajectories that look identical in the log. Find the last place the software can still tell them apart.</span></a></li>
+    <li><a href="../implicit-contracts/"><strong>What did the software promise?</strong>
+      <span>A missing name or a thousand missing connections? Decide which finding you’d report as new evidence comes in.</span></a></li>
+  </ol>
+</main>
+</body>
+</html>

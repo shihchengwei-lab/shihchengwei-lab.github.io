@@ -83,7 +83,7 @@ table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{border-bottom:1
 #retry[data-alt=true] .route strong{border-style:dashed}
 @media(max-width:360px){.route{font-size:.95em}.route .waitline{margin:0 .2rem;gap:.1rem}}
 </style>
-<header><a href="https://github.com/shihchengwei-lab"><b>shihchengwei-lab</b></a><nav aria-label="Article and portfolio navigation"><a href="../">Review guide</a><a href="../implicit-contracts/">Implicit contracts</a><a href="#test">The test</a><a href="#examples">Examples</a><a href="../portfolio/">Portfolio</a></nav></header>
+<header><a href="https://github.com/shihchengwei-lab"><b>shihchengwei-lab</b></a><nav aria-label="Site and page navigation"><a href="../articles/">Articles</a><a href="../portfolio/">Portfolio</a><a href="#test">The test</a><a href="#examples">Examples</a></nav></header>
 <main><article>
 <p class="kicker">Engineering notes &nbsp; / &nbsp; December 21, 2026</p>
 <h1>A Simple Test for Whether You’re Fixing a Bug in the Wrong Place</h1>
@@ -206,7 +206,11 @@ g(a) = h(f(a)) = h(f(b)) = g(b)</code></pre>
 <p>For the robot arms, keep the camera on its slow schedule. Can the scorer still recover <strong>0.615</strong> for A and <strong>5.101</strong> for B?</p>
 <p>With only the original log, I can report 0.548 for both at every eighth step. I can’t tell you which arm moved more smoothly between frames.</p>
 </article></main>
-<footer><p>Related guide · <a href="../">How to Verify AI-Generated Code Review Findings Before Posting Them</a></p><p>I use <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a> to track reviews and <a href="https://github.com/shihchengwei-lab/arc-9">arc9</a> for an independent first pass. <a href="../portfolio/">Browse the review evidence</a>.</p></footer>
+<footer>
+<p>What if you can reproduce the failure, but you’re unsure what the software promised?</p>
+<p><a href="../implicit-contracts/"><strong>A Counterexample Is Only as Good as the Contract It Breaks →</strong></a></p>
+<p>I use <a href="https://github.com/shihchengwei-lab/arc-9">arc9</a> for an independent review and <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a> to track which PR findings I’ve verified.</p>
+</footer>
 <script>
 const $=s=>document.querySelector(s), plot=$('#plot'), step=$('#stride');
 const dt=.067, n=Array.from({length:241},(_,i)=>i);

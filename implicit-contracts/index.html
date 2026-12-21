@@ -73,7 +73,7 @@ table{line-height:1.4;margin:1.2rem 0}caption{padding-bottom:.4rem}td,th{vertica
 #guide{padding:.6rem 0;border-block:1px solid var(--line)}#guide table{color:var(--ink)}
 @media(max-width:480px){.timeline{padding:.55rem;font-size:.77rem}.tracks{font-size:.73rem}.timeline li span{overflow-wrap:anywhere}.timeline .inline{margin:.18rem 0}}
 </style></head><body>
-<header><a href="https://github.com/shihchengwei-lab"><b>shihchengwei-lab</b></a><nav aria-label="Article and portfolio navigation"><a href="../">Review guide</a><a href="../where-to-fix/">Where to fix a bug</a><a href="#method">The method</a><a href="../portfolio/">Portfolio</a></nav></header>
+<header><a href="https://github.com/shihchengwei-lab"><b>shihchengwei-lab</b></a><nav aria-label="Site and page navigation"><a href="../articles/">Articles</a><a href="../portfolio/">Portfolio</a><a href="#method">The method</a></nav></header>
 <main><article>
 <p class="kicker">Engineering notes &nbsp; / &nbsp; 03</p>
 <h1>A Counterexample Is Only as Good as the Contract It Breaks</h1>
@@ -190,8 +190,10 @@ self.assertEqual(component.get_state(), before)</code></pre>
 <blockquote>I can reconstruct a contract from evidence. I can’t declare one on the project’s behalf.</blockquote>
 </div></article></main>
 <p class="note">These examples describe the versions I reviewed. Linked PRs may have changed.</p>
-<footer><p>Related reading · <a href="../">Verifying a review finding</a> · <a href="../where-to-fix/">Deciding where to fix it</a></p>
-<p>I used Codex and <a href="https://github.com/shihchengwei-lab/arc-9">arc9</a> to review changes and develop tests. I chose which observations to share. <a href="../portfolio/">Review records</a> · <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a></p></footer>
+<footer>
+<p>What happened when maintainers tested my findings? <a href="../portfolio/#cases"><strong>Read five cases and the original replies →</strong></a></p>
+<p>I used Codex and <a href="https://github.com/shihchengwei-lab/arc-9">arc9</a> to review changes and develop tests. I chose which observations to share.</p>
+</footer>
 <script>const exercise=document.querySelector('#exercise');
 const cards=[...exercise.querySelectorAll('.ask')];
 const stages=[...exercise.querySelectorAll('.stage')];
