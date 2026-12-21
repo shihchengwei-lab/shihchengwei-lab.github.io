@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://shihchengwei-lab.github.io/where-to-fix/">
+<link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
+<meta name="description" content="Can two cases look identical to your code and still need different answers? Try three interactive examples from robotics, databases and retries.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A Simple Test for Whether You’re Fixing a Bug in the Wrong Place">
+<meta property="og:description" content="Can two cases look identical to your code and still need different answers? Try three interactive examples from robotics, databases and retries.">
+<meta property="og:url" content="https://shihchengwei-lab.github.io/where-to-fix/">
+<meta property="og:image" content="https://shihchengwei-lab.github.io/where-to-fix/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two motions with different jerk scores look identical when recorded every eighth step.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shihchengwei-lab.github.io/where-to-fix/preview.png">
+<title>A Simple Test for Whether You’re Fixing a Bug in the Wrong Place</title>
+<style>
+:root{--paper:#f9f8f6;--ink:#1a1918;--muted:#625f59;--line:#d7d5cc;--panel:#fffefa;--a:#006d73;--b:#ae401f;--tint:#e1f1ee;color-scheme:light;font:clamp(18px,1.1vw + 8px,21px)/1.65 "Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--paper:#161616;--ink:#efeeeb;--muted:#b3b0aa;--line:#474540;--panel:#202020;--a:#71d9d5;--b:#ffa17e;--tint:#153b39;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:auto;padding:0 20px 3rem;max-width:calc(35rem + 40px);background:var(--paper);color:var(--ink)}
+header,nav,.row,.keys{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}header,.row{justify-content:space-between}
+header,footer{padding:1rem 0;font-size:.8rem}header{border-bottom:1px solid var(--line)}header a{text-decoration:none}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}a:hover{color:var(--a)}
+h1,h2{line-height:1.14;letter-spacing:-.032em;text-wrap:balance}h1{font-size:clamp(1.9rem,5vw,2.5rem);margin:.4rem 0 1rem}h2{font-size:1.4rem;margin:2rem 0 .7rem}
+p{margin:.8rem 0}.kicker,.axis{font:600 .69rem/1.45 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.075em;color:var(--muted)}.kicker{margin:1.9rem 0 .5rem}
+figure{background:var(--panel);border:1px solid var(--line);margin:1.4rem -1rem;padding:1rem;border-radius:12px;font-size:.8rem;font-variant-numeric:tabular-nums}
+.keys{gap:.85em;font-weight:650}.a{color:var(--a)}.b{color:var(--b)}
+button,input,summary,label{cursor:pointer}button{border:1px solid var(--line);border-radius:6px;background:transparent;padding:.28rem .58rem;color:inherit;font:inherit;font-weight:600;min-height:40px}button[aria-pressed=true]{color:var(--panel);background:var(--a);border-color:var(--a)}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}input{accent-color:var(--a);vertical-align:middle}input[type=range]{width:100%;margin:0;height:32px}
+#plot{display:block;width:100%;overflow:visible}#plot text{font:12px "Segoe UI",sans-serif;fill:var(--muted)}
+#plot path{stroke-linecap:round;stroke-linejoin:round;fill:none}
+.score{border-block:1px solid var(--line);padding:.55rem 0;margin:.6rem 0;display:grid;grid-template-columns:1.6fr 1fr 1fr;text-align:right;align-items:center;gap:.2rem}
+.score>*:nth-child(3n+1){text-align:left}.score strong{font:600 1.18rem ui-monospace,Consolas,monospace}.score small{font-size:.92em;color:var(--muted)}
+#result{font-weight:600;color:var(--a);margin:.4rem 0}
+figcaption,details,footer{font-size:.82rem;color:var(--muted)}summary{font-weight:650;color:var(--ink)}details{margin:1rem 0}pre{padding:.8rem;background:var(--panel);border:1px solid var(--line);overflow:auto;color:var(--ink);font-size:.92em;line-height:1.6}
+blockquote{border-left:3px solid var(--a);padding-left:1rem;margin:1.2rem 0;font-weight:600}
+li{margin:.55em 0}ol{padding-left:1.3em}footer{border-top:1px solid var(--line);margin-top:2rem}
+table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{border-bottom:1px solid var(--line);text-align:left;padding:.45rem .2rem}code{font-size:.92em;overflow-wrap:anywhere}
+@media(max-width:600px){figure{margin:1rem -.55rem;padding:.65rem}header,nav{gap:.55rem}.row{gap:.35rem}header{font-size:.73rem}.score strong{font-size:1rem}button{min-height:44px}.axis{font-size:.63rem}}
+
+.switch{display:flex;gap:.35rem;flex-wrap:wrap;margin:.6rem 0 .95rem}
+.switch button{flex:1;padding:.3rem .25rem;font-size:.96em;min-height:44px}
+.diagram{--accent:var(--b);font-variant-numeric:tabular-nums}
+.diagram[data-alt="true"]{--accent:var(--a)}
+.diagram figcaption{font-size:1em;line-height:1.48;border-top:1px solid var(--line);padding-top:.65rem;margin-top:.8rem}
+.flow{display:grid;grid-template-columns:43% 14% 43%;align-items:stretch;line-height:1.35;text-align:center}
+.node{padding:.5rem .15rem;border-radius:6px;border:1px solid var(--line);display:grid;align-content:center}
+.node b{display:block;font:600 1.18rem/1.4 var(--mono,Consolas,monospace)}
+.node small{font-size:.94em;color:var(--muted)}
+.summary{border-color:var(--accent);color:var(--accent)}
+.arrow{display:grid;place-items:center;color:var(--muted);font-size:1.3rem}
+.wires{grid-column:1/-1;width:100%;height:50px;display:block}
+.wires path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.wires .changed{stroke:var(--accent)}
+.diagram[data-alt=false] .alt,.diagram[data-alt=true] .base{display:none}
+.outcome{padding:.5rem 0 0;font-size:.94em}.outcome b{display:block;color:var(--a);font-size:1.12em}
+.outcome.first b{color:var(--accent)}
+.time{margin:1.2rem .35rem .6rem;position:relative;font-size:.93em}
+.track{height:2.35rem;display:flex;align-items:center;color:var(--ink);font-weight:600}
+.limit,.delay{display:grid;place-items:center;height:100%;text-align:center;border-right:2px solid;line-height:1.18}
+.limit{width:66.666667%;background:var(--paper);border-block:1px solid var(--line)}
+.delay{width:67.777778%;background:var(--tint);color:var(--a)}
+.remain{flex:1;text-align:center;line-height:1.15}
+.interval{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:.25rem 0 .5rem}
+.time .event{border-left:3px solid var(--accent);padding-left:.5rem;margin:.7rem 0;line-height:1.4}
+.event b{color:var(--accent)}
+.ticks{display:flex;justify-content:space-between;margin-bottom:.35rem;color:var(--muted)}
+.time .track+.track{margin-top:.35rem}
+.recap th,.recap td{vertical-align:top;padding:.55rem .35rem}
+.recap th:first-child{padding-left:0}
+@media(max-width:480px){.recap{font-size:.76rem;line-height:1.4}.recap th,.recap td{padding:.5rem .2rem}.diagram .axis{letter-spacing:.04em}.node small{font-size:.88em}table{font-size:.8rem;line-height:1.45}}
+@media(max-width:360px){.time{margin-inline:0;font-size:.86em}.recap{font-size:.73rem}.recap td{overflow-wrap:anywhere}}
+.route{display:grid;grid-template-columns:max-content 1fr 32.22222%;align-items:center;gap:0;margin:.2rem 0 .8rem;font-weight:600}
+.route strong{line-height:1.35;color:var(--accent);padding:.32rem 0;text-align:center;border:1.5px solid currentColor;border-radius:5px}
+.route strong span{font-size:1.12em}
+.route .waitline{display:flex;align-items:center;font-weight:400;color:var(--muted);gap:.27rem;margin:0 .36rem;white-space:nowrap}
+.waitline:before,.waitline:after{content:"";flex:1;height:1px;background:currentColor}
+.waitline:after{flex:1.4}
+.waitline{position:relative}
+.waitline::after{height:9px;clip-path:polygon(0 43%,calc(100% - 7px) 43%,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,calc(100% - 7px) 57%,0 57%)}
+#retry[data-alt=true] .route strong{border-style:dashed}
+@media(max-width:360px){.route{font-size:.95em}.route .waitline{margin:0 .2rem;gap:.1rem}}
+</style>
+<header><a href="https://github.com/shihchengwei-lab"><b>shihchengwei-lab</b></a><nav aria-label="Article and portfolio navigation"><a href="../">Review guide</a><a href="#test">The test</a><a href="#examples">Examples</a><a href="../portfolio/">Portfolio</a></nav></header>
+<main><article>
+<p class="kicker">Engineering notes &nbsp; / &nbsp; December 21, 2026</p>
+<h1>A Simple Test for Whether You’re Fixing a Bug in the Wrong Place</h1>
+<p>Imagine two robot arms moving for about 16 seconds. One moves smoothly. The other makes a series of small, sharp corrections. I hand you a log of their joint positions, with perfectly accurate timestamps. Can you tell which arm jerked more?</p>
+<p>It depends on what I left out of the log. Before I change the code, I try to build two cases that look identical to it but need different answers.</p>
+<p>In <a href="https://github.com/allenai/molmospaces/issues/261">MolmoSpaces</a>, a robot can take eight actions between camera frames. To measure jerk, the rate at which acceleration changes, the scorer needs the time between recorded positions. Fixing the clock is easy. Can it recover the motion?</p>
+<p>I built two motions that leave exactly the same log.</p>
+<figure id="motion" aria-label="Experiment with sampling a simulated joint">
+<div class="row"><label for="stride"><b id="setting">Record every 8th step</b></label><div class="keys" style="gap:.3em"><button data-k="1">Every step</button><button data-k="8">8th</button><button data-k="15">15th</button></div></div>
+<input type="range" min="1" max="15" step="1" value="8" id="stride" aria-label="Steps between recorded positions">
+<div class="row"><div class="keys"><span class="a">● Motion A</span><span class="b">◆ Motion B</span></div><label><input type="checkbox" id="reveal" checked> Show skipped steps</label></div>
+<svg id="plot" role="img" aria-label="Joint angles and difference between motions at the first 61 positions"></svg>
+<div class="score"><small>Mean absolute jerk</small><b class="a">A</b><b class="b">B</b><span>Every step</span><span>0.615</span><span>5.101</span><span>From the log</span><strong id="sa">0.548</strong><strong id="sb">0.548</strong></div>
+<p id="result" aria-live="polite">All 31 recorded positions match.</p>
+<figcaption>The markers show what the scorer gets. The circle and diamond can overlap even when the angles differ slightly. The lower chart magnifies the difference. Both charts show steps 0–60. Each score uses all positions sampled at that interval during the 241-position run. Scores are in rad/s³.</figcaption>
+<noscript>Enable JavaScript for the interactive plots. Recording every 15th step also gives identical scores of 0.495.</noscript>
+</figure>
+<p>Try <b>Every step</b>, then <b>8th</b> or <b>15th</b>. Turn off <b>Show skipped steps</b>. At either interval, every recorded difference is exactly zero. With every step recorded, B scores 8.3 times as high as A.</p>
+<p>I chose those intervals on purpose. I added a small, varying offset to motion A that goes to zero at every multiple of 8 or 15. The logs agree before we round anything. You could give the scorer an infinitely precise clock and it would still have to give the same answer for both.</p>
+<details><summary>Reproduce the scores in Python</summary>
+<p>This is a constructed example for one joint. With evenly spaced samples, the <a href="https://github.com/allenai/molmospaces/blob/cc00b504d1932a35b53b196271811625033167ff/scripts/benchmarks/eval_to_csv.py#L79-L96">scoring calculation</a> takes the mean absolute third difference in position and divides by the cube of the time interval. The control changes both the positions retained and the interval used.</p>
+<pre tabindex="0"><code>import numpy as np
+
+n = np.arange(241)
+dt = 0.067
+a = 0.25 * np.sin(2 * np.pi * 0.25 * n * dt)
+b = a + 0.012 * np.sin(np.pi * (n % 8) / 8)**2 * np.sin(np.pi * (n % 15) / 15)**2
+
+for k in (1, 8, 15):
+    def score(q):
+        d = np.diff(q[::k], n=3)
+        return np.abs(d).mean() / (k * dt)**3
+    print(k, round(score(a), 3), round(score(b), 3))</code></pre>
+<p>The first position is at step 0. Each time step lasts 67 milliseconds. A log ends at the last multiple of the selected interval. This example shows what can happen, not how often real robots move this way.</p></details>
+<h2 id="test">Give the code two cases it can’t tell apart</h2>
+<blockquote>Can two valid cases look identical to this code and still require different answers?</blockquote>
+<p>In <a href="../">my last article</a>, I used that question to test shortcuts. Here it tells me where to look for a fix.</p>
+<p>First decide what you promise. Correct timestamps may suffice for a score based on observations. I want the score for every action.</p>
+<p>List everything the code can use, including stored state and anything it can look up. If two cases agree on all of it, even a clever interpolation routine gets the same input twice. It can estimate the missing motion. It can’t guarantee both original scores.</p>
+<details><summary>The argument in three lines</summary>
+<p>Let <i>f</i> return what the code can observe and <i>g</i> return the required result. Suppose there’s a correct implementation <i>h</i> that uses only those observations.</p>
+<pre><code>g(x) = h(f(x))
+f(a) = f(b)
+g(a) = h(f(a)) = h(f(b)) = g(b)</code></pre>
+<p>One pair with different required results contradicts the last line. Failing to find a pair proves nothing. For an approximate result, ask whether any single answer falls within the allowed error for both cases.</p></details>
+<h2>How far upstream do you have to go?</h2>
+<p>The simulator knows the joint positions after each action. Could I keep those positions without rendering more frames?</p>
+<p>I recorded the initial joint positions and simulation time, then recorded both after each action. In a <a href="https://github.com/allenai/molmospaces/issues/261#issuecomment-7843017434">500-action replay</a>, the separate trace recovered the reference score at both camera settings.</p>
+<table><thead><tr><th scope="col">Camera interval</th><th scope="col">8 steps</th><th scope="col">15 steps</th></tr></thead><tbody><tr><th scope="row">Frames rendered</th><td>64</td><td>35</td></tr><tr><th scope="row">Score from trace</th><td><strong>12.083199</strong></td><td><strong>12.083199</strong></td></tr><tr><th scope="row">Extra storage</th><td>≈28 KiB</td><td>≈28 KiB</td></tr></tbody></table>
+<details><summary>Replay conditions and limits</summary><p>This separate test used a simplified MuJoCo model with nine joints and 66 ms per action. The plot uses one joint and 67 ms. In the replay, each camera setting produced the same frames and joint states with and without the trace. I didn’t measure full benchmark runtime.</p></details>
+<p>For a fixed score I could calculate jerk as I go. For one joint at a fixed time step, I’d need the last three positions, a running sum and a count. I prefer the trace because a future metric might need details I’d otherwise discard.</p>
+<p>Once the run ends, the scorer can’t go back and look between frames. What if it could?</p>
+<h2 id="examples">When the answer is still on disk</h2>
+<p>In <a href="https://github.com/apache/tsfile/issues/1202#issuecomment-7867783155">Apache TsFile</a>, I wrote <code>[0, 0, 1.25, 1.25]</code> with the Java writer, using <code>FLOAT</code> and <code>TS_2DIFF</code> at zero decimal places. A full scan read back <code>[0, 0, 1, 1]</code>. How many rows should match <code>1.25</code>?</p>
+<p>With all four values on one page, I got none. Split the same input across two equal pages and I got rows 3 and 4. The second page’s summary said every row matched, so the reader skipped the check on each decoded value.</p>
+<p>Here’s what happens to one of those values. Switch writers and follow the arrow into the page summary.</p>
+<figure class="diagram" id="tsfile" data-alt="false" aria-label="Which value feeds the page summary?">
+<div class="axis">TsFile &nbsp; / &nbsp; Query for 1.25</div>
+<div class="switch" role="group" aria-label="Source of page statistics"><button aria-pressed="true">Original writer</button><button aria-pressed="false">Local prototype</button></div>
+<div class="flow">
+<div class="node"><small>Input</small><b>1.25</b></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="node"><small>Encoder · TS_2DIFF</small><b>1.0</b></div>
+<svg class="wires" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
+<path d="M78.5 0 V46" stroke="var(--muted)"/>
+<path class="base changed" d="M21.5 0 V46"/>
+<path class="alt changed" d="M78.5 0 V19 H21.5 V46"/>
+<polygon points="20,40 23,40 21.5,50" fill="var(--accent)"/>
+<polygon points="77,40 80,40 78.5,50" fill="var(--muted)"/>
+</svg>
+<div class="node summary"><small>Page summary</small><b class="base">1.25</b><b class="alt">1.0</b></div><div></div>
+<div class="node"><small>Value read back</small><b>1.0</b></div>
+<div class="outcome first">Shortcut<b class="base">Match</b><b class="alt">No match</b></div><div></div>
+<div class="outcome">Full scan<b>No match</b></div>
+</div>
+<figcaption aria-live="polite"><span class="base">The summary uses the input. The shortcut accepts a row that a full scan rejects.</span><span class="alt">The encoder tells the page writer what a reader will get. Both checks now reject the row.</span></figcaption>
+</figure>
+<p>I also tested two single-value files. Both summaries gave the same answer to the query. Only one was right.</p>
+<table><thead><tr><th scope="col">Encoding</th><th scope="col">All rows match 1.25?</th><th scope="col">Value read back</th></tr></thead><tbody><tr><td><code>PLAIN</code></td><td>Yes</td><td>1.25</td></tr><tr><td><code>TS_2DIFF</code></td><td>Yes</td><td>1.0</td></tr></tbody></table>
+<p>The shortcut can’t trust that “yes” alone. For old files the reader can inspect the encoding and pay for a page read when necessary.</p>
+<p>For new files, why not have the summary writer round the input? Then two components would have to agree forever on when and how to round. In my <a href="https://github.com/apache/tsfile/issues/1202#issuecomment-7893069540">local prototype</a>, the encoder reports the value a reader will get. The page writer uses it directly.</p>
+<p>The robot log lacked a measurement. The database could get the right value but trusted a shortcut. In the next case the code recognized the problem, then had to wait.</p>
+<h2>What should happen after the wait?</h2>
+<p>In <a href="https://github.com/MiniMax-AI/OpenAgentCore/pull/1082#issuecomment-7897132234">OpenAgentCore</a>, booting a sandbox from disk keeps its files but loses its running processes. If the service is busy, I’d retry memory. If the snapshot can’t be restored, I’d try disk.</p>
+<p>Both errors could ask me to wait 61 seconds. That tells me <em>when</em> to retry. What tells me <em>which operation</em> to retry?</p>
+<p>I tested the snapshot case with a mock service. It rejected every memory resume and would accept a disk boot. I haven’t verified that the live service sends this error with that delay.</p>
+<figure class="diagram" id="retry" data-alt="false" aria-label="Retry timing for a rejected memory snapshot">
+<div class="axis">OpenAgentCore &nbsp; / &nbsp; 90-second budget</div>
+<div class="switch" role="group" aria-label="Retry behavior"><button aria-pressed="true">Observed</button><button aria-pressed="false">Proposed</button></div>
+<div class="time">
+<div class="ticks"><span>0 s · Snapshot rejected</span><span>90 s · Deadline</span></div>
+<div class="track"><div class="limit">60 s per attempt</div></div>
+<div class="track"><div class="delay">61 s requested wait</div><div class="remain">~29 s left</div></div>
+<div class="interval"><span>0 s</span><b style="position:absolute;left:67.7778%;transform:translateX(-50%)">61 s</b><span>90 s</span></div>
+<div class="route" aria-live="polite">
+<span>Memory</span><span class="waitline">Wait 61 s</span>
+<strong class="base">Memory <span aria-hidden="true">×</span></strong><strong class="alt">Disk <span aria-hidden="true">?</span></strong>
+</div>
+<div class="event">
+<div class="base">The mock rejects the snapshot again. No disk request arrives.</div><div class="alt">Request a disk boot for this sandbox. Whether it would finish in time is unknown.</div></div>
+</div>
+<figcaption aria-live="polite"><span class="base">The wait fits the overall budget but exceeds the first attempt’s limit by one second.</span><span class="alt">Proposed only. Keep the 61-second wait and change which operation runs next.</span></figcaption>
+</figure>
+<p>The <a href="https://github.com/MiniMax-AI/OpenAgentCore/blob/31d2fa7dab74421ed4c8577ae36b49c40e531b99/internal/sandbox/e2b.go#L550-L566">provider code</a> recognized the snapshot error. With too little time left in that attempt to wait 61 seconds, it returned the error to the <a href="https://github.com/MiniMax-AI/OpenAgentCore/blob/31d2fa7dab74421ed4c8577ae36b49c40e531b99/internal/dispatcher/dispatcher.go#L592-L640">retry loop</a>. The error survived the handoff. After waiting, the loop tried memory again and never requested a disk boot.</p>
+<p>I’d let the provider suggest disk recovery for this sandbox and this start only. The loop can decide whether it can afford the wait. Even with 29 seconds left, a disk boot might time out. The loop could interpret the error itself, but then it would need to know which provider errors justify losing running processes.</p>
+<details><summary>What I tested with the mock</summary><p>The mock returned HTTP 429 with <code>Retry-After: 61</code> and <code>sandbox_snapshot_guest_agent_unresponsive</code>. In a control run with a one-second wait and a two-second attempt limit, the next request went to disk. The ordinary capacity error is a comparison.</p></details>
+<h2>Where I’d draw the boundary</h2>
+<p>The two-case test can rule out a fix. It can’t pick a design for you.</p>
+<table class="recap"><thead><tr><th scope="col">Case</th><th scope="col">What went wrong?</th><th scope="col">What to pass along</th></tr></thead><tbody>
+<tr><th scope="row"><a href="#motion">Robot</a></th><td>Missing observations</td><td>Positions and times at each step</td></tr>
+<tr><th scope="row"><a href="#tsfile">TsFile</a></th><td>Misleading summary</td><td>The value a reader will get</td></tr>
+<tr><th scope="row"><a href="#retry">Retry</a></th><td>Recovery started over</td><td>The next operation or the reason to choose it</td></tr></tbody></table>
+<p>One component may know what happened, another may set the rule, and a third may control what happens next. To decide where the work belongs, I ask three questions.</p>
+<ol>
+<li><strong>Who knows the fact firsthand?</strong> The encoder already knows how it represented a number.</li>
+<li><strong>Who sets the rule?</strong> Benchmark designers decide whether every action matters. That tells us what to save or process before it disappears.</li>
+<li><strong>Who can enforce it?</strong> The provider understands the error. The retry loop can reject a wait that exceeds its remaining budget.</li>
+</ol>
+<p>When those jobs are split, I write down what must cross the boundary. Then I replay the two cases.</p>
+<p>For the robot arms, keep the camera on its slow schedule. Can the scorer still recover <strong>0.615</strong> for A and <strong>5.101</strong> for B?</p>
+<p>With only the original log, I can report 0.548 for both at every eighth step. I can’t tell you which arm moved more smoothly between frames.</p>
+</article></main>
+<footer><p>Related guide · <a href="../">How to Verify AI-Generated Code Review Findings Before Posting Them</a></p><p>I use <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a> to track reviews and <a href="https://github.com/shihchengwei-lab/arc-9">arc9</a> for an independent first pass. <a href="../portfolio/">Browse the review evidence</a>.</p></footer>
+<script>
+const $=s=>document.querySelector(s), plot=$('#plot'), step=$('#stride');
+const dt=.067, n=Array.from({length:241},(_,i)=>i);
+const A=n.map(i=>.25*Math.sin(2*Math.PI*.25*i*dt));
+const B=A.map((a,i)=>a+.012*Math.sin(Math.PI*(i%8)/8)**2*Math.sin(Math.PI*(i%15)/15)**2);
+function score(q,indices,k){
+ const z=indices.map(i=>q[i]);
+ let sum=0;
+ for(let i=3;i<z.length;i++)sum+=Math.abs(z[i]-3*z[i-1]+3*z[i-2]-z[i-3]);
+ return sum/(z.length-3)/(k*dt)**3;
+}
+function update(){
+ const k=Number(step.value), recorded=n.filter(i=>i%k===0), shown=recorded.filter(i=>i<=60);
+ const reveal=$('#reveal').checked;
+ const label=k===1?'every step':'every '+k+({2:'nd',3:'rd'}[k]||'th')+' step';
+ $('#setting').textContent='Record '+label;
+ step.setAttribute('aria-valuetext',label);
+ document.querySelectorAll('[data-k]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.k===k)));
+ const diff=B.map((x,i)=>(x-A[i])*1000);
+ const equal=recorded.filter(i=>diff[i]===0).length;
+ $('#sa').textContent=score(A,recorded,k).toFixed(3);
+ $('#sb').textContent=score(B,recorded,k).toFixed(3);
+ $('#result').textContent=equal===recorded.length?'All '+equal+' recorded positions match.':(recorded.length-equal)+' of '+recorded.length+' recorded positions differ.';
+ const W=Math.max(238,Math.round(plot.getBoundingClientRect().width)),L=46,R=W-12,H=318;
+ plot.setAttribute('viewBox','0 0 '+W+' '+H);
+ const x=i=>L+i*(R-L)/60,y=v=>104-256*v,z=v=>275-5*v;
+ let g='';
+ function text(a,b,s,align='start'){g+='<text x="'+a+'" y="'+b+'" text-anchor="'+align+'">'+s+'</text>'}
+ function path(d,c,w,style=''){g+='<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" '+style+'/>'}
+ function lines(indices,q,Y,c,w,style=''){path(indices.map((i,j)=>(j?'L':'M')+x(i)+','+Y(q[i])).join(' '),c,w,style)}
+ const a='var(--a)',b='var(--b)',ink='var(--ink)',grid='var(--line)';
+ text(0,21,'Joint angle (rad)');
+ text(0,201,'Difference B − A (milliradians)');
+ for(const [v,t] of [[y(.25),'0.25'],[y(0),'0'],[y(-.25),'−0.25'],[z(12),'12'],[z(6),'6'],[z(0),'0']]){
+  path('M'+L+' '+v+' H'+R,grid,1);text(L-8,v+4,t,'end')
+ }
+ for(let i=0;i<=60;i+=W<430?15:10){
+  text(x(i),294,i,'middle')
+  for(const [top,end] of [[35,172],[215,275]])path('M'+x(i)+' '+top+' V'+end,grid,.8,'stroke-dasharray="2 4"')
+ }
+ text((R+L)/2,313,'Action step','middle');
+ if(reveal||k===1){
+  const full=n.slice(0,61);
+  lines(full,A,y,a,2.4);lines(full,B,y,b,1.9,'stroke-dasharray="4 4"');
+  lines(full,diff,z,b,1.8)
+ }
+ const rad=Math.min(k===1?2.2:5,(R-L)*k/140);
+ for(const i of shown){
+  const X=x(i),Y=y(B[i]),Z=z(diff[i]);
+  g+='<circle cx="'+X+'" cy="'+y(A[i])+'" r="'+rad+'" fill="var(--panel)" stroke="'+a+'" stroke-width="1.7"/>';
+  const d=rad*.78;
+  path('M'+X+' '+(Y-d)+'l'+d+' '+d+' '+(-d)+' '+d+' '+(-d)+' '+(-d)+'Z',b,1,'style="fill:var(--b)"');
+  if(diff[i]>0)path('M'+X+' 275 V'+Z,b,1.3);
+  g+='<circle cx="'+X+'" cy="'+Z+'" r="'+Math.min(rad,3.5)+'" fill="'+(diff[i]===0?a:b)+'"/>'
+ }
+ plot.innerHTML=g;
+}
+document.querySelectorAll('[data-k]').forEach(el=>el.onclick=()=>{step.value=el.dataset.k;update()});
+step.oninput=update;$('#reveal').onchange=update;
+update();new ResizeObserver(update).observe(plot.parentElement);
+
+document.querySelectorAll('.diagram').forEach(fig=>{
+ const controls=fig.querySelectorAll('.switch button');
+ controls.forEach((button,index)=>button.addEventListener('click',()=>{
+  fig.dataset.alt=String(index===1);
+  controls.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ }));
+});
+</script>
+</html>
