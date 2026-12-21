@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="../implicit-contracts/">
+<meta name="description" content="One missing name or a thousand missing connections? Make three review decisions as the evidence unfolds, then see what four projects taught me about implicit contracts.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://shihchengwei-lab.github.io/implicit-contracts/">
+<meta property="og:title" content="A Counterexample Is Only as Good as the Contract It Breaks">
+<meta property="og:description" content="One missing name or a thousand missing connections? Make three review decisions as the evidence unfolds, then see what four projects taught me about implicit contracts.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="A Counterexample Is Only as Good as the Contract It Breaks">
+<meta name="twitter:description" content="One missing name or a thousand missing connections? Make three review decisions as the evidence unfolds, then see what four projects taught me about implicit contracts.">
+<title>A Counterexample Is Only as Good as the Contract It Breaks</title>
+<style>:root{--paper:#f9f8f6;--ink:#1a1918;--muted:#625f59;--line:#d7d5cc;--panel:#fffefa;--a:#006d73;--b:#ae401f;--tint:#e1f1ee;color-scheme:light;font:clamp(18px,1.1vw + 8px,21px)/1.65 "Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--paper:#161616;--ink:#efeeeb;--muted:#b3b0aa;--line:#474540;--panel:#202020;--a:#71d9d5;--b:#ffa17e;--tint:#153b39;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:auto;padding:0 20px 3rem;max-width:calc(35rem + 40px);background:var(--paper);color:var(--ink)}
+header,nav,.options,.answers{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}header,.answers{justify-content:space-between}
+header,footer{padding:1rem 0;font-size:.8rem}header{border-bottom:1px solid var(--line)}header a{text-decoration:none}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px;overflow-wrap:anywhere}a:hover{color:var(--a)}
+h1,h2{line-height:1.14;letter-spacing:-.032em;text-wrap:balance}h1{font-size:clamp(1.9rem,5vw,2.5rem);margin:.4rem 0 1rem}h2{font-size:1.4rem;margin:2rem 0 .7rem}
+p{margin:.8rem 0}.kicker,.axis{font:600 .69rem/1.45 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.065em;color:var(--muted)}.kicker{margin:1.9rem 0 .5rem}
+.ask,.pair,.compare,pre{padding:1rem;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;margin:1.1rem 0}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.compare small,.answers span{font-size:.79rem;color:var(--muted)}samp,.answers b{display:block;font:600 1.19rem/1.5 Consolas,monospace;color:var(--a)}.compare div+div samp,.answers span:last-child b{color:var(--b)}
+.options{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem;margin-top:.6rem}
+button{line-height:1.25;font-family:inherit;font-size:.78rem;font-weight:600;color:inherit;background:var(--paper);border:1px solid var(--line);padding:.5rem .2rem;min-height:46px;border-radius:6px;cursor:pointer;height:100%}
+button[aria-pressed=true]{background:var(--a);color:var(--paper)}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+details,footer,.note,.ask p,.pair p{font-size:.84rem;color:var(--muted)}.ask p{margin-bottom:0}summary{font-weight:650;cursor:pointer;color:var(--ink)}details{margin:1rem 0}pre{padding:.8rem;overflow:auto;color:var(--ink);font-size:.84rem;line-height:1.55}
+blockquote{border-left:3px solid var(--a);padding-left:1rem;margin:1.2rem 0;font-weight:600}
+li{margin:.55em 0}ol{padding-left:1.3em}footer{border-top:1px solid var(--line);margin-top:2rem}
+table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--line);text-align:left;padding:.45rem .2rem}td strong{color:var(--a)}caption{text-align:left;color:var(--muted);font-size:.8rem}code{font-size:.92em;overflow-wrap:anywhere}
+@media(max-width:520px){.compare{grid-template-columns:1fr}.answers{gap:.25rem}header,nav{gap:.4rem .9rem}.ask,.pair{padding:.75rem}pre{font-size:.72rem}h1{font-size:1.8rem}}
+@media print{.ask{display:none}}
+[hidden]{display:none!important}
+h3{margin:.42rem 0;font-size:1.08rem;line-height:1.28}
+.controls{text-align:right}.plain{background:none;min-height:40px;color:var(--a);padding:0;border:0;text-decoration:underline;text-underline-offset:.2rem}
+.ask{margin:.4rem 0 1rem}.ask small{font-size:.82rem;color:var(--muted)}
+.ask .plain{margin-top:.5rem}.options button:last-child{grid-column:1/-1}
+.options button:hover{border-color:var(--a);background:var(--tint)}
+.stage>.axis{color:var(--a);margin:2.1rem 0 .45rem;scroll-margin-top:1.3rem}
+.axis+h2{margin-top:.3rem}
+h3,.stage,.ask,#method{scroll-margin-top:1rem}
+#history{background:var(--tint);padding:.9rem 1rem;font-size:.85rem}#history button{height:auto;margin-top:.7rem;padding:.5rem 1rem}#history p{margin:.25rem 0 0}
+.path{display:grid;grid-template-columns:7rem 1fr;gap:.4rem;padding:.65rem 0;border-block:1px solid var(--line);font-size:.9rem}
+.path+.path{border-top:0}.path b,.yes{color:var(--a)}.no{color:var(--b)}
+.fork{margin:1.2rem 0;border:1px solid var(--line);border-radius:10px;padding:.9rem .5rem;text-align:center;background:var(--panel);font-size:.85rem}
+.fork figcaption{font-weight:bold}
+.branches{display:grid;grid-template-columns:1fr 1fr;position:relative;padding-top:1.5rem}
+.branches:before{content:'';position:absolute;left:25%;right:25%;top:.7rem;height:.65rem;border:2px solid var(--line);border-bottom:0}
+.branches:after{content:'';position:absolute;left:50%;top:0;height:.75rem;border-left:2px solid var(--line)}
+.branches span,.branches b{display:block}.branches span{color:var(--muted)}.branches b{font:600 1rem/1.6 Consolas,monospace}
+table{line-height:1.4;margin:1.2rem 0}caption{padding-bottom:.4rem}td,th{vertical-align:top}table code{font-size:inherit}
+#evidence{font-size:.78rem}#evidence th:first-child{width:23%}
+@media(max-width:510px){.path{grid-template-columns:1fr;gap:0}.branches b{font-size:.82rem}#evidence{font-size:.76rem;overflow-wrap:anywhere}table{font-size:.8rem}.compare{gap:.5rem}#evidence th:first-child{width:auto}}
+@media print{.ask,.controls,#reset,#history button{display:none!important}#answer[hidden],#rest[hidden],.stage[hidden]{display:block!important}}
+.worked{background:var(--tint);padding:.8rem 1rem;border-radius:.4rem;font-size:.94rem}.levels{list-style:none;padding:0;counter-reset:level}.levels li{counter-increment:level;border-top:1px solid var(--line);padding:.75rem 0 .45rem 2.15rem;position:relative}.levels li:before{content:"0" counter(level);position:absolute;left:0;font:bold .88rem/1.85 Consolas,monospace;color:var(--a)}.levels em{display:block;color:var(--muted);font-size:.88rem}.levels p{margin:.4rem 0;font-size:.95rem}
+.timeline{margin:1.2rem 0;padding:.9rem;border:1px solid var(--line);background:var(--panel);border-radius:.5rem;font-size:.86rem;line-height:1.4;break-inside:avoid}
+.timeline figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.25rem;font-weight:650;border-bottom:1px solid var(--line);padding-bottom:.65rem}
+.timeline figcaption span{font-size:.78rem;color:var(--muted);font-weight:400}
+.tracks,.timeline li{display:grid;grid-template-columns:minmax(0,1fr) 2rem minmax(0,1fr);align-items:center}
+.tracks{margin:.7rem 0 .35rem;text-align:center;font-size:.8rem;color:var(--muted)}
+.tracks b:last-child,.inline span{grid-column:3}
+.timeline ol{position:relative;counter-reset:clock;list-style:none;margin:0;padding:0}
+.timeline ol:before{content:"";position:absolute;width:2px;left:calc(50% - 1px);top:1.25rem;bottom:1.25rem;background:var(--line)}
+.timeline ol:after{content:"";position:absolute;left:calc(25% - .5rem);top:2.5rem;bottom:2.5rem;border-left:2px dashed var(--a)}
+.timeline li{counter-increment:clock;margin:0;min-height:2.5rem}
+.timeline li:before{content:counter(clock);grid-column:2;grid-row:1;justify-self:center;background:var(--panel);border:1px solid var(--line);border-radius:50%;width:1.35rem;line-height:1.35rem;text-align:center;z-index:1;font-size:.73rem;font-weight:bold}
+.timeline span{grid-row:1;text-align:center}.timeline li span{padding:.38rem .18rem;background:var(--paper);border-radius:.3rem;position:relative;z-index:1}
+.timeline .queued span{grid-column:1;color:var(--a);background:var(--tint);font-weight:600}
+.timeline .release span{color:var(--b);font-weight:700;border:1px solid currentColor}
+.timeline p{margin:.75rem 0 0;padding-top:.65rem;border-top:1px solid var(--line)}
+.levels samp{display:inline;font:inherit;font-family:Consolas,monospace}
+#guide{padding:.6rem 0;border-block:1px solid var(--line)}#guide table{color:var(--ink)}
+@media(max-width:480px){.timeline{padding:.55rem;font-size:.77rem}.tracks{font-size:.73rem}.timeline li span{overflow-wrap:anywhere}.timeline .inline{margin:.18rem 0}}
+</style></head><body>
+<header><a href="https://github.com/shihchengwei-lab"><b>shihchengwei-lab</b></a><nav aria-label="Article and portfolio navigation"><a href="../">Review guide</a><a href="../where-to-fix/">Where to fix a bug</a><a href="#method">The method</a><a href="../portfolio/">Portfolio</a></nav></header>
+<main><article>
+<p class="kicker">Engineering notes &nbsp; / &nbsp; 03</p>
+<h1>A Counterexample Is Only as Good as the Contract It Breaks</h1>
+<p>I ran two simulations with a character named Mira. In one, I asked her to act. In the other, I tried loading a bad save file first. The loader logged an error. Then I asked her to act.</p>
+<div class="compare"><div><small>No restore attempted</small><samp>Mira waves.</samp></div><div><small>After a restore error</small><samp>waves.</samp></div></div>
+<p>In a chemistry library, I made a different operation fail. The next call returned 336 connections between atoms. I expected 1,344.</p>
+<p>One missing name. Over a thousand missing connections. I could reproduce both. Which would you bring up in a code review?</p>
+<div id="exercise">
+<div class="controls" hidden><button class="plain" id="skip">Read straight through ↓</button></div>
+<div class="ask" hidden></div>
+<section id="tests" class="stage">
+<p class="axis">Evidence 1 &nbsp; / &nbsp; What the tests cover</p>
+<h2 tabindex="-1">What did the passing test leave open?</h2>
+<p>In <a href="https://github.com/google-deepmind/concordia/pull/492">Concordia</a>, the same component handles images and decides whether actions start with the character’s name. Its constructor already rejected unknown image modes. The old restore path accepted them. The PR’s test checked two things. Restoring an invalid mode had to raise an error, and the previous image mode had to survive.</p>
+<p>My smallest test called <code>set_state()</code> directly. I asked it to turn off the name prefix and set the image mode to <code>sideways</code>, a value I made up.</p>
+<table><caption>Two ways to handle the same two fields</caption><thead><tr><th scope="col">Order of operations</th><th scope="col">Raises an error and keeps the old mode?</th><th scope="col">Keeps the name?</th></tr></thead>
+<tbody><tr><th scope="row">Check mode first</th><td>Yes</td><td class="yes">Yes</td></tr><tr><th scope="row">Apply name setting first</th><td>Yes</td><td class="no">No</td></tr></tbody></table>
+<p>Either order can satisfy the original test. Does rejecting one field also protect the other settings?</p>
+<p>In <a href="https://github.com/facebookresearch/fairchem/pull/2443">FairChem</a>, I asked for connections around eight atoms in a 32-atom copper sample. Then I asked for the full graph on the same object. In one run I forced the first call to fail by supplying two boundary flags where the code expected three.</p>
+<table><caption>Connections returned by the second call</caption><thead><tr><th scope="col">First call</th><th scope="col">Base</th><th scope="col">PR</th></tr></thead><tbody>
+<tr><th scope="row">Succeeded</th><td>336</td><td><strong>1,344</strong></td></tr>
+<tr><th scope="row">Failed on two boundary flags</th><td>336</td><td>336</td></tr></tbody></table>
+<p>The PR said the selection would be removed “after the call.” Its regression test covered a successful call. The two-flag input raised an exception before the <a href="https://github.com/facebookresearch/fairchem/blob/297729103d66966e602e0135895facc1356e5525/packages/fairchem-core/src/fairchem/core/graph/compute.py#L163-L189">selection cleanup</a> could run. A later failure could happen after cleanup. Which failures did “after” cover?</p>
+<p>In both projects, a passing test left two interpretations open. I needed to know who could tell the difference.</p>
+</section>
+<div class="ask" hidden></div>
+<section id="callers" class="stage">
+<p class="axis">Evidence 2 &nbsp; / &nbsp; What happens next</p>
+<h2 tabindex="-1">Who uses the object after the error?</h2>
+<p>I deliberately triggered both failures. I found no evidence that ordinary valid inputs produced either one. For each case, I followed the caller and checked what my test supplied.</p>
+<div class="path"><b>Concordia</b><span>Loader logs the error → my test asks the existing agent to act</span></div>
+<p>For the simulation runs, I used a deterministic mock model. The malformed checkpoint also turned off choice randomization. The loader returned with the old image mode and both other settings changed. I then called the agent and got <samp>waves.</samp> The separate control run gave <samp>Mira waves.</samp></p>
+<div class="path"><b>FairChem</b><span>Run out of memory → split the work → build fresh batches</span></div>
+<p>The <a href="https://github.com/facebookresearch/fairchem/blob/297729103d66966e602e0135895facc1356e5525/packages/fairchem-core/src/fairchem/core/components/batch_server.py#L279-L316">built-in retry</a> I found handled a different failure. When it split the work, it built fresh batches from the original items. I could also leave the selection behind by simulating an out-of-memory error. In both tests, I chose to reuse the failed object. I found no such reuse in the retry path I checked.</p>
+<p>That’s the distinction I look for when reconstructing an <em>implicit contract</em>. Which behavior does a caller appear to rely on, and which behavior did I simply expect?</p>
+</section>
+<div class="ask" hidden></div>
+<section id="decision" class="stage">
+<div id="history" tabindex="-1" hidden></div>
+<div id="answer">
+<p class="axis">My decision &nbsp; / &nbsp; What I sent</p>
+<h2 tabindex="-1">I reported the missing name</h2>
+<p>Concordia’s loader caught the error and returned control with the agent available. FairChem’s exception reached my test, which chose to try again. The loader could still have been designed to salvage valid fields. I proposed a rule for the author to judge.</p>
+<blockquote>If this component rejects an image mode during restore, the next action should still use the component’s previous settings.</blockquote>
+<details><summary>See the one assertion that distinguishes the two implementations</summary>
+<pre><code>before = component.get_state()
+with self.assertRaises(ValueError):
+    component.set_state({
+        "prefix_entity_name": False,
+        "image_mode": "sideways",
+    })
+self.assertEqual(component.get_state(), before)</code></pre>
+<p>Start with the prefix enabled. The last line failed on the version I reviewed because the prefix had already changed.</p></details>
+<p>I <a href="https://github.com/google-deepmind/concordia/pull/492#issuecomment-7877439821">sent the test</a>. The <a href="https://github.com/google-deepmind/concordia/pull/492#issuecomment-7883922434">author confirmed the behavior</a>, moved validation ahead of the assignments and <a href="https://github.com/google-deepmind/concordia/commit/6d52333b918f74f786687abaa13bf2584da98cfa">added a test</a> that checks the whole component state. That made the promise explicit for this error. It says nothing about whether the entire simulation rolls back.</p>
+<p>For FairChem, I left no comment. I had a reproducible observation and an unanswered question about scope. A caller that retries on the same failed object, or a documented guarantee of cleanup on exceptions, would give me a reason to reopen it.</p>
+</div>
+<button class="plain" id="reset" hidden>Try the exercise again ↺</button>
+</section>
+</div>
+<div id="rest"><p>There’s a tempting shortcut here. If the failure existed before the PR, move on. But where did you look for it?</p>
+<h2>What changed for the person running the query?</h2>
+<p>In <a href="https://github.com/apache/flink/pull/30202">Apache Flink</a>, a planner change aimed to avoid incorrect results when merging partial aggregates. The arithmetic in that stage already existed.</p>
+<p>I adapted the PR’s <a href="https://github.com/apache/flink/blob/ac8cb172ec4fe7782c49d80d58f7989806265a94/flink-table/flink-table-planner/src/test/java/org/apache/flink/table/planner/functions/MathAggFunctionITCase.java#L227-L255">SQL test</a>. Two groups started with the same large sum. I added 2 to one group. The two sums differed by 2, yet the new version reported no variation at all.</p>
+<p>Each sum was one unit from their average. Squaring those distances and averaging them gives a population variance of 1.</p>
+<figure class="fork"><figcaption>Measured results · Same SQL, same three rows, same settings</figcaption>
+<div class="branches"><div>Base<b class="yes">Variance = 1</b></div><div>PR<b class="no">Variance = 0</b></div></div></figure>
+<p>My reading of the code suggests a switch from two stages to one. I measured the outputs. I didn’t capture the execution plans or trace the intermediate arithmetic.</p>
+<details><summary>How the code could explain the zero</summary>
+<p>The sums were 9,007,199,254,740,994 and 9,007,199,254,740,996. Both fit exactly in a <code>DOUBLE</code>. Their midpoint doesn’t. The <a href="https://github.com/apache/flink/blob/ac8cb172ec4fe7782c49d80d58f7989806265a94/flink-table/flink-table-runtime/src/main/java/org/apache/flink/table/runtime/functions/aggregate/WelfordM2AggFunction.java#L130-L141">running mean</a> can round to the second value, leaving a zero factor in the variance update.</p>
+<p>With parallelism and mini-batch size both set to one and <code>TWO_PHASE</code> requested, the <a href="https://github.com/apache/flink/blob/ac8cb172ec4fe7782c49d80d58f7989806265a94/flink-table/flink-table-planner/src/main/scala/org/apache/flink/table/planner/plan/utils/AggregateUtil.scala#L933-L950">new planning rule</a> could route this query through a single stage. Both local cluster variants showed the same output difference. <a href="https://github.com/apache/flink/pull/30202#issuecomment-7315464071">Three input rows and all four outputs</a>.</p></details>
+<p>If I’d tested only the arithmetic, I could have dismissed the failure as old. The user submitted a query. At that boundary, the result had changed.</p>
+<p>I <a href="https://github.com/apache/flink/pull/30202#issuecomment-7315464071">reported the difference</a>. The <a href="https://github.com/apache/flink/pull/30202#issuecomment-7332467433">author considered the precision issue out of scope</a>. That scope decision leaves the question of acceptable error open. The comparison established a change in behavior. It couldn’t establish the project’s tolerance for numerical error or decide who should fix it.</p>
+<p>So far I’ve followed the code forward to see who consumes the result. I learned to trace it backward, too.</p>
+<h2>Who could produce the events in my test?</h2>
+<p>In <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">Apache Felix</a>, I made a test dependency send a late <code>ADDED</code> event during shutdown. A service appeared to leak. My test ended without a matching removal. To understand what I’d missed, I had to separate the moment an event enters the queue from the moment its handler runs.</p>
+<p>In the <a href="https://github.com/apache/felix-dev/commit/22f4f3f622b7a22c5beb597fbe4a73644be3e3e3">author’s unit test</a>, the dependency sent <code>REMOVED</code> for the same event object after the late <code>ADDED</code> was handled. That released the service. The real tracker manages the acquisition and release of services. During shutdown, it could release the service even earlier.</p>
+<figure class="timeline" aria-labelledby="felix-title">
+<figcaption id="felix-title">Felix integration test <span>Time runs down ↓</span></figcaption>
+<div class="tracks" aria-hidden="true"><b>Event queue</b><b>During shutdown</b></div>
+<ol>
+<li class="queued"><span>Queue <code>ADDED</code></span></li>
+<li class="inline"><span>Close the tracker</span></li>
+<li class="inline"><span>Handle <code>REMOVED</code> immediately</span></li>
+<li class="inline release"><span>Release the service</span></li>
+<li class="queued"><span>Process the queued <code>ADDED</code></span></li>
+</ol>
+<p>The service is already free when the queued handler runs.</p>
+</figure>
+<p>The timeline follows the <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">author’s explanation</a> and the integration test’s comments. The test checked that the tracker acquired a service and that releases balanced acquisitions.</p>
+<p>That ruled out my leak on the tested path. To reopen the question, I’d need a real producer that could leave an acquisition unmatched.</p>
+<h2 id="method">How I reconstruct an implicit contract</h2>
+<p>The <a href="../where-to-fix/">previous article</a> asked whether the code had enough information to make a decision. This one asks whether I have enough evidence to call that decision wrong.</p>
+<p>I start with the public documentation and the change description. Then I try to finish this sentence before opening a comment box.</p>
+<blockquote>When <em>this caller</em> takes <em>this path</em>, it relies on <em>this result</em>. I’d change my mind if <em>this happened</em>.</blockquote>
+<p>Take Mira’s missing name. Here’s how my claim changed as I learned more.</p>
+<ol class="levels" aria-label="Three kinds of evidence in Concordia">
+<li><strong>Observation</strong> <em>What happened?</em><p>After the loader rejected the image mode, the agent still had the old mode but no longer used the name prefix. My next call produced <samp>waves.</samp></p></li>
+<li><strong>Contract hypothesis</strong> <em>What might the caller rely on?</em><p>Since the loader let me keep using the agent, I expected a rejected restore to leave the component’s settings intact. I’d withdraw that claim if the project deliberately kept valid fields from a bad checkpoint.</p></li>
+<li><strong>Explicit guarantee</strong> <em>What did the project choose to protect?</em><p>The <a href="https://github.com/google-deepmind/concordia/commit/6d52333b918f74f786687abaa13bf2584da98cfa">author’s new test</a> compares the entire component state before and after an invalid image mode is rejected. If this failed restore changes the stored name-prefix setting, the test will catch it. The test doesn’t check what Mira says or does next.</p></li>
+</ol>
+<p>The other cases ended differently. In FairChem, I couldn’t find a caller that needed the failed object. In Flink, the acceptable error remained open. In Felix, the real tracker test undercut my premise.</p>
+<details id="guide"><summary>A field guide to reading the evidence</summary>
+<table id="evidence"><caption>What each source can tell you</caption><thead><tr><th scope="col">Source</th><th scope="col">Evidence for</th><th scope="col">Still open</th></tr></thead><tbody>
+<tr><th scope="row">Docs</th><td>Published guarantees</td><td>Cases left unspecified</td></tr>
+<tr><th scope="row">Issue or PR</th><td>Intended change</td><td>How far it extends</td></tr>
+<tr><th scope="row">Tests</th><td>What the assertions protect</td><td>What else must hold</td></tr>
+<tr><th scope="row">Callers</th><td>What depends on the result</td><td>Whether that reliance is supported</td></tr>
+<tr><th scope="row">Version comparison</th><td>What changed on this path</td><td>Whether the old answer was right</td></tr>
+<tr><th scope="row">Project response</th><td>A decision in context</td><td>How it applies elsewhere</td></tr>
+</tbody></table>
+</details>
+<p>When the evidence conflicts, I look for the smallest test that separates two plausible readings. Check state after the exception. Repeat the same query through both planners. Let the tracker finish its work.</p>
+<p>If both readings still fit, I have a question for the project. Repeating an observation can make me more confident it happens. It can’t turn that observation into a promise.</p>
+<blockquote>I can reconstruct a contract from evidence. I can’t declare one on the project’s behalf.</blockquote>
+</div></article></main>
+<p class="note">These examples describe the versions I reviewed. Linked PRs may have changed.</p>
+<footer><p>Related reading · <a href="../">Verifying a review finding</a> · <a href="../where-to-fix/">Deciding where to fix it</a></p>
+<p>I used Codex and <a href="https://github.com/shihchengwei-lab/arc-9">arc9</a> to review changes and develop tests. I chose which observations to share. <a href="../portfolio/">Review records</a> · <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a></p></footer>
+<script>const exercise=document.querySelector('#exercise');
+const cards=[...exercise.querySelectorAll('.ask')];
+const stages=[...exercise.querySelectorAll('.stage')];
+const skip=document.querySelector('#skip'), reset=document.querySelector('#reset');
+const historyBox=document.querySelector('#history'), rest=document.querySelector('#rest');
+const choices=['Missing name','Missing connections','Both','Need more evidence','Neither'];
+const prompts=['Which finding would you send?','What would you send after seeing the tests?','What would you send after tracing the callers?'];
+const steps=['First impression','After the tests','After the callers'];
+const votes=[];
+const label=(tag,txt,cls='')=>{const el=document.createElement(tag);el.textContent=txt;el.className=cls;return el};
+const answer=document.querySelector('#answer');
+function reveal(count, pause=false){
+  cards.forEach((card,i)=>card.hidden=i!==count);
+  stages.forEach((stage,i)=>stage.hidden=i>=count);
+  skip.parentElement.hidden=count===3;
+  reset.hidden=rest.hidden=count!==3;
+  historyBox.hidden=count!==3||votes.length!==3;
+  answer.hidden=pause;
+  if(pause)rest.hidden=true;
+  if(!historyBox.hidden){
+    historyBox.replaceChildren(label('b','Your decisions'));
+    votes.forEach((v,i)=>historyBox.append(label('div',steps[i]+' → '+choices[v])));
+    const followUp = choices[votes[2]] === 'Need more evidence'
+      ? 'If you still need more evidence, what’s the smallest experiment that would change your mind?'
+      : votes.every(x=>x===votes[0]) ? 'What evidence would have changed your choice?' : 'Which fact changed your choice?';
+    historyBox.append(label('p',followUp));
+    if(pause){
+      const show=label('button','See what I sent ↓');
+      show.type='button';
+      show.onclick=()=>{readAll();focusOn(answer.querySelector('.axis'))};
+      historyBox.append(show);
+    }
+  }
+}
+function focusOn(node){node.focus({preventScroll:true});node.scrollIntoView({block:'start'})}
+function readAll(){reveal(3)}
+cards.forEach((card,i)=>{
+  card.setAttribute('role','group');
+  card.setAttribute('aria-labelledby','prompt'+i);
+  const heading=label('h3',prompts[i]);heading.id='prompt'+i;heading.tabIndex=-1;
+  const bar=label('div','','options');
+  choices.forEach((c,j)=>{
+    const btn=label('button',c);btn.type='button';
+    btn.onclick=()=>{
+      votes[i]=j;
+      if(i<2)cards[i+1].querySelector('small').textContent='Your last choice: '+choices[j]+'. Keep it or change it.';
+      const last=i===cards.length-1;
+      reveal(i+1,last);
+      focusOn(last?historyBox:stages[i].querySelector('.axis'));
+    };
+    bar.append(btn);
+  });
+  const jump=label('button','Read without voting','plain');
+  jump.onclick=()=>{readAll();focusOn(stages[i].querySelector('.axis'))};
+  card.append(label('div','Your call · '+(i+1)+' of 3','axis'),heading,label('small',i?'':'You can change your mind as the evidence comes in.'),bar);
+  if(i)card.append(jump);
+});
+stages.forEach(stage=>stage.querySelector('.axis').tabIndex=-1);
+skip.onclick=()=>{readAll();focusOn(stages[0].querySelector('.axis'))};
+reset.onclick=()=>{
+  votes.length=0;
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  exercise.querySelectorAll('details').forEach(el=>el.open=false);
+  reveal(0);focusOn(cards[0].querySelector('h3'));
+};
+function openTarget(){
+  const dest=location.hash&&document.getElementById(location.hash.slice(1));
+  if(dest){readAll();if(dest.id==="evidence")dest.closest("details").open=true;dest.scrollIntoView()}
+}
+document.querySelector('a[href="#method"]').addEventListener('click',readAll);
+window.addEventListener('hashchange',openTarget);
+reveal(0);openTarget();</script></body></html>

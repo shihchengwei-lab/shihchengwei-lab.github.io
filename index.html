@@ -40,7 +40,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap topbar">
   <a class="handle" href="https://github.com/shihchengwei-lab">shihchengwei-lab</a>
-  <nav aria-label="Article and portfolio navigation"><a href="./where-to-fix/">Where to fix a bug</a><a href="#workflow">Method</a><a href="#tools">Tools</a><a id="portfolio-link" href="./portfolio/">Portfolio</a></nav>
+  <nav aria-label="Article and portfolio navigation"><a href="./where-to-fix/">Where to fix a bug</a><a href="./implicit-contracts/">Implicit contracts</a><a href="#workflow">Method</a><a href="#tools">Tools</a><a id="portfolio-link" href="./portfolio/">Portfolio</a></nav>
 </header>
 <main class="wrap" id="main" tabindex="-1">
   <article class="review-essay" id="essay" aria-labelledby="essay-title">
@@ -70,7 +70,8 @@
     <h2>Check the events your test leaves out</h2>
     <p>For a suspected resource leak, follow one object from acquisition through shutdown. List every event the real component sends for that object. Compare the list with your test, then repeat the test with the real component if you can.</p>
     <p>I got this wrong on Apache Felix. My test sent <code>ADDED</code> while a dependency was stopping. The handler returned early. I stopped watching there, suggested adding <code>close()</code> and showed that it made the test pass. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My Felix review</a></p>
-    <p>The real tracker later sent <code>REMOVED</code> for the same object. That handler released the service. The author added the missing event to my test and checked the timing with the real tracker. Both showed the original code already released the service. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests</a> · <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up</a></p>
+    <p>The author ran two tests. In the unit test, sending <code>REMOVED</code> for the same event object after the late <code>ADDED</code> released the service.</p>
+    <p>The integration test used the real tracker. As the author explains, <code>ADDED</code> was queued. Closing the tracker handled <code>REMOVED</code> immediately and released the service before the queued <code>ADDED</code> ran. The test confirmed that every acquisition was matched by a release on that path. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests</a> · <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up</a></p>
 
     <h2>Check what remains after an error</h2>
     <p>Imagine a database that saves the first row, then rejects the second as a duplicate. A test that checks only for a duplicate-key error passes. If the write must succeed or fail as a whole, you also need to read the table back.</p>
