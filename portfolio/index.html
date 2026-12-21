@@ -6,7 +6,7 @@
 <link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="description" content="I reviewed 322 open-source PRs and commented on 100. Contributors acted on or confirmed my feedback on 61. I list 8 matching changes separately as inferred adoption.">
+<meta name="description" content="I reviewed 322 open-source PRs and commented on 100. Contributors acted on or confirmed my feedback on 61. I list 10 matching changes separately as inferred adoption.">
 <title>Verified AI Findings for Open-Source Maintainers | shihchengwei-lab</title>
 <link rel="canonical" href="https://shihchengwei-lab.github.io/portfolio/">
 <meta property="og:type" content="website">
@@ -63,13 +63,13 @@
     <p class="eyebrow">Open-source review portfolio</p>
     <h1>I verify AI findings before they reach <span>open-source maintainers.</span></h1>
     <p class="intro">In Apache Hudi, I showed how two rows with the same key slipped past a duplicate check. After the fix, a project member reran my example. Hudi rejected the write and left the table empty.</p>
-    <p class="intro">I reviewed <span data-total="all">322</span> pull requests and posted feedback on <span data-total="public">100</span>. On <span data-total="direct">61</span> of those PRs, contributors explicitly confirmed what I reported or acted on my feedback. On <span data-total="inferred">8</span> others, a later change matched my report, but I can’t tell whether my comment prompted it.</p>
+    <p class="intro">I reviewed <span data-total="all">322</span> pull requests and posted feedback on <span data-total="public">100</span>. On <span data-total="direct">61</span> of those PRs, contributors explicitly confirmed what I reported or acted on my feedback. On <span data-total="inferred">10</span> others, a later change matched my report, but I can’t tell whether my comment prompted it.</p>
     <div class="hero-actions"><a class="button" href="#cases">Read the five selected cases</a></div>
     <div class="stats" aria-label="Review outcome summary">
       <div><strong><span data-total="all">322</span></strong><p>Pull requests reviewed</p></div>
       <div><strong><span data-total="public">100</span></strong><p>PRs with public feedback</p></div>
       <div><strong><span data-total="direct">61</span> <small>of <span data-total="public">100</span></small></strong><p>Directly confirmed or acted on</p></div>
-      <div><strong><span data-total="inferred">8</span> <small>of <span data-total="public">100</span></small></strong><p>Inferred adoption</p></div>
+      <div><strong><span data-total="inferred">10</span> <small>of <span data-total="public">100</span></small></strong><p>Inferred adoption</p></div>
     </div>
   </div>
 </header>
@@ -147,9 +147,9 @@
             <li><span class="group"><b data-total="confirmed">8</b>Confirmed behavior only</span></li>
           </ul>
         </li>
-        <li><span class="group"><b data-total="inferred">8</b>Inferred adoption</span></li>
+        <li><span class="group"><b data-total="inferred">10</b>Inferred adoption</span></li>
         <li><span class="group"><b data-total="independent">3</b>Independent evidence</span></li>
-        <li><span class="group"><b data-total="pending">18</b>Follow-up pending</span></li>
+        <li><span class="group"><b data-total="pending">16</b>Follow-up pending</span></li>
         <li><span class="group"><b data-total="closed">10</b>Closed without confirmation</span></li>
       </ul>
     </figure>
@@ -523,6 +523,16 @@
   <td><span class="status inferred">Inferred adoption</span></td>
   <td><a href="https://github.com/ClickHouse/ClickHouse/pull/135384#issuecomment-7260014939" aria-label="Review comment on ClickHouse #135384">Review comment</a> &middot; <a href="https://github.com/ClickHouse/ClickHouse/pull/135384#issuecomment-7321698241" aria-label="Maintainer reply on ClickHouse #135384">Maintainer reply</a> &middot; <a href="https://github.com/ClickHouse/ClickHouse/commit/0ab63c21c5e0cae05b0bc2e607e0fc870895ae9e">Matching change</a> &middot; <a href="https://github.com/ClickHouse/ClickHouse/pull/135384#discussion_r4733030902">Later bot report</a></td>
 </tr>
+<tr data-project="minimax-ai/openagentcore" data-status="inferred">
+  <td><a class="pr" href="https://github.com/minimax-ai/openagentcore/pull/1082">MiniMax OpenAgentCore <span>#1082</span></a></td>
+  <td><span class="status inferred">Inferred adoption</span></td>
+  <td><a href="https://github.com/minimax-ai/openagentcore/pull/1082#issuecomment-7897132234" aria-label="Review comment on MiniMax OpenAgentCore #1082">Review comment</a> &middot; <a href="https://github.com/MiniMax-AI/OpenAgentCore/commit/d8559b72216852f8d9a6c5f3028dbc6fb1c2cd71">Matching change</a></td>
+</tr>
+<tr data-project="allenai/molmospaces" data-status="inferred">
+  <td><a class="pr" href="https://github.com/allenai/molmospaces/pull/264">Ai2 MolmoSpaces <span>#264</span></a></td>
+  <td><span class="status inferred">Inferred adoption</span></td>
+  <td><a href="https://github.com/allenai/molmospaces/pull/264#issuecomment-7887138305" aria-label="Review comment on Ai2 MolmoSpaces #264">Review comment</a> &middot; <a href="https://github.com/allenai/molmospaces/commit/7591de9241081ec1a8d1a7333ad7af50b3fd1dce">Matching change</a></td>
+</tr>
 <tr data-project="temporalio/sdk-rust" data-status="independent">
   <td><a class="pr" href="https://github.com/temporalio/sdk-rust/pull/1861">Temporal Rust SDK <span>#1861</span></a></td>
   <td><span class="status independent">Independent evidence</span></td>
@@ -537,11 +547,6 @@
   <td><a class="pr" href="https://github.com/ruby/ruby/pull/20248">Ruby <span>#20248</span></a></td>
   <td><span class="status independent">Independent evidence</span></td>
   <td><a href="https://github.com/ruby/ruby/pull/20248#issuecomment-7239705987" aria-label="Review comment on Ruby #20248">Review comment</a> · <a href="https://github.com/ruby/ruby/pull/20248#issuecomment-7267900667" aria-label="Author reply on Ruby #20248">Author reply</a> &middot; <a href="https://github.com/ruby/ruby/pull/20622">Independent fix</a></td>
-</tr>
-<tr data-project="minimax-ai/openagentcore" data-status="pending">
-  <td><a class="pr" href="https://github.com/minimax-ai/openagentcore/pull/1082">MiniMax OpenAgentCore <span>#1082</span></a></td>
-  <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/minimax-ai/openagentcore/pull/1082#issuecomment-7897132234" aria-label="Review comment on MiniMax OpenAgentCore #1082">Review comment</a></td>
 </tr>
 <tr data-project="moonshotai/kimi-code" data-status="pending">
   <td><a class="pr" href="https://github.com/moonshotai/kimi-code/pull/6644">Moonshot AI Kimi Code <span>#6644</span></a></td>
@@ -562,11 +567,6 @@
   <td><a class="pr" href="https://github.com/qwenlm/qwen-code/pull/21199">Qwen Code <span>#21199</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
   <td><a href="https://github.com/qwenlm/qwen-code/pull/21199#issuecomment-7888361415" aria-label="Review comment on Qwen Code #21199">Review comment</a></td>
-</tr>
-<tr data-project="allenai/molmospaces" data-status="pending">
-  <td><a class="pr" href="https://github.com/allenai/molmospaces/pull/264">Ai2 MolmoSpaces <span>#264</span></a></td>
-  <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/allenai/molmospaces/pull/264#issuecomment-7887138305" aria-label="Review comment on Ai2 MolmoSpaces #264">Review comment</a></td>
 </tr>
 <tr data-project="google-deepmind/mujoco_warp" data-status="pending">
   <td><a class="pr" href="https://github.com/google-deepmind/mujoco_warp/pull/2189">DeepMind MuJoCo Warp <span>#2189</span></a></td>
