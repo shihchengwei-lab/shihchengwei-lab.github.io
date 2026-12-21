@@ -13,6 +13,7 @@ def render(html):
     labels = dict(json.loads(re.search(r'const directLabels = new Map\((\[.*?\])\);', html, re.S)[1]))
     totals = Counter()
     seen = set()
+    project_names = {}
     rows = re.findall(r'<tr\b[^>]*data-project=.*?</tr>', html, re.S)
     if not rows or len(rows) != html.count('class="pr"'):
         raise ValueError("Check review row markup before updating totals")
@@ -21,6 +22,15 @@ def render(html):
         if url in seen:
             raise ValueError(f"Duplicate PR: {url}")
         seen.add(url)
+        repository = re.fullmatch(r'https://github\.com/([^/]+/[^/]+)/pull/\d+', url)[1]
+        name = re.search(r'class="pr" href="[^"]+">([^<]+)', row)[1].strip()
+        if re.search(r'data-project="([^"]+)"', row)[1] != repository:
+            raise ValueError(f"Project filter key must match {repository}: {url}")
+        if repository.startswith("apache/") and not name.startswith("Apache "):
+            raise ValueError(f"Missing Apache prefix: {url}")
+        expected = project_names.setdefault(repository, name)
+        if expected != name:
+            raise ValueError(f"Conflicting names for {repository}: {expected!r} and {name!r}")
         status = re.search(r'data-status="([^"]+)"', row)[1]
         if status not in {"direct", "quiet", "inferred", "independent", "pending", "closed"}:
             raise ValueError(f"Unknown outcome for {url}: {status}")

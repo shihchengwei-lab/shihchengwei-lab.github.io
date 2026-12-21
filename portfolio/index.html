@@ -16,6 +16,13 @@
 <meta property="og:image:alt" content="Open-source code review: Is the bug real?">
 <link rel="stylesheet" href="../site.css?v=6f72cb1f">
 <style>
+  .case dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem .85rem; margin: .55rem 0 .25rem; font-size: .9rem; }
+  .case dt { font-weight: 650; }
+  .case dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+  @media (max-width: 480px) {
+    .case dl { display: block; }
+    .case dt { margin-top: .5rem; }
+  }
   .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .status.direct { color: var(--ink); font-weight: 700; }
   @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -76,59 +83,77 @@
 <main class="wrap" id="main" tabindex="-1">
   <section class="section" id="cases" aria-labelledby="cases-title" tabindex="-1">
     <p class="eyebrow">Selected cases</p>
-    <h2 id="cases-title">What happened after I commented</h2>
+    <h2 id="cases-title">When I comment, when I’m wrong, and when I stay silent</h2>
     <div class="cases">
       <article class="case">
-        <p class="eyebrow">Apache Hudi · Duplicate records</p>
+        <p class="eyebrow">Apache Hudi · Commented</p>
         <h3>Two rows with the same key passed the duplicate check.</h3>
-        <p>A SQL <code>MERGE</code> into an empty table inserted two rows with the key <code>(8, NULL)</code>. The duplicate check skipped both rows, and the writer saved both. After the fix, a project member reran the exact SQL from my comment. The write raised a duplicate-key error and the table stayed empty.</p>
+        <dl>
+          <dt>Finding</dt><dd>A single SQL <code>MERGE</code> saved both rows to an empty table. They shared the key <code>(8, NULL)</code>.</dd>
+          <dt>Evidence</dt><dd>The duplicate check skipped both rows. I could reproduce it with just those two inputs.</dd>
+          <dt>Decision</dt><dd>I posted the SQL so the team could rerun it. After the fix, a project member confirmed that the write failed with a duplicate-key error and the table stayed empty.</dd>
+        </dl>
         <div class="case-links">
           <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">My comment · #20895</a>
           <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix · #20895</a>
         </div>
       </article>
-      <article class="case">
-        <p class="eyebrow">Apache Felix · Service cleanup</p>
-        <h3>My test missed the event that released the service.</h3>
-        <p>I reported a possible leak after a test delivered a late <code>ADDED</code> event during shutdown. The author tested that timing with the real service tracker. It also sent a matching <code>REMOVED</code> event, which released the service. I acknowledged the missing event in the thread and closed the review.</p>
-        <div class="case-links">
-          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My comment · #606</a>
-          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests · #606</a>
-          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up · #606</a>
-        </div>
-      </article>
       <article class="case" id="dify" aria-labelledby="dify-title">
-        <p class="eyebrow">Dify · Queue reliability</p>
-        <h3 id="dify-title">A queued job could be left without a worker.</h3>
-        <p>This finding came from tracing the code. A worker could see an empty queue and leave just as a new job arrived. In a second sequence, a worker whose claim had expired could clear its successor’s claim. The author confirmed both as merge blockers. The PR closed without merging.</p>
+        <p class="eyebrow">Dify · Commented</p>
+        <h3 id="dify-title">A job could arrive just as the last worker left.</h3>
+        <dl>
+          <dt>Finding</dt><dd>A new job could sit in the queue with nobody left to process it.</dd>
+          <dt>Evidence</dt><dd>I traced two sequences in the code. A job could arrive between a worker’s empty-queue check and its exit. A worker whose claim had expired could also clear its successor’s claim.</dd>
+          <dt>Decision</dt><dd>I posted both sequences as risks I found by reading the code. The author confirmed both blocked the merge. The PR closed without merging.</dd>
+        </dl>
         <div class="case-links">
           <a href="https://github.com/langgenius/dify/pull/46310#issuecomment-6981994924">My comment · #46310</a>
           <a href="https://github.com/langgenius/dify/pull/46310#issuecomment-6992254631">Author’s response · #46310</a>
         </div>
       </article>
       <article class="case">
-        <p class="eyebrow">Apache Iceberg Go · Write retries</p>
-        <h3>The server saved the write. The client reported failure.</h3>
-        <p>The test server applied the write, then dropped the connection before replying. The client retried after its one-second retry window had expired and reported that the write had failed. The author changed the client to recheck the deadline before retrying. Once the window expires, it reports that the outcome is unknown.</p>
+        <p class="eyebrow">Apache Felix · Corrected my report</p>
+        <h3>My test missed the event that released the service.</h3>
+        <dl>
+          <dt>Finding</dt><dd>I reported a possible leak after my shutdown test ended with a late <code>ADDED</code> event.</dd>
+          <dt>Evidence</dt><dd>The author explained that the real tracker handled <code>REMOVED</code> and released the service before the queued <code>ADDED</code> ran. An integration test matched every acquisition with a release.</dd>
+          <dt>Decision</dt><dd>I acknowledged the missing event in the thread. My test no longer justified asking for a fix.</dd>
+        </dl>
         <div class="case-links">
-          <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7106623743">My comment · #2679</a>
-          <a href="https://github.com/apache/iceberg-go/pull/2679#issuecomment-7136908103">Author’s fix and tests · #2679</a>
+          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My comment · #606</a>
+          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests · #606</a>
+          <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up · #606</a>
         </div>
       </article>
       <article class="case">
-        <p class="eyebrow">Effect · TypeScript error handling</p>
-        <h3>TypeScript lost track of an error the caller could still receive.</h3>
-        <p>The test omitted an optional quota-error handler and supplied no fallback. TypeScript inferred <code>undefined</code> for the error type. At runtime, the operation failed with the original <code>AiError</code>. The author confirmed the missing case, and the fix keeps <code>AiError</code> in the inferred type.</p>
+        <p class="eyebrow">Kubernetes · No comment</p>
+        <h3>The cleanup code tried to remove an image still in use.</h3>
+        <dl>
+          <dt>Finding</dt><dd>Cleanup called <code>RemoveImage</code> for an image still mounted by a running container. The test recorded the request. It didn’t establish that the image was deleted.</dd>
+          <dt>Evidence</dt><dd>I enabled <code>RuntimeClassInImageCriAPI</code> and set a runtime handler. When another container disappeared mid-scan, the original code stopped before requesting removal. The PR continued and requested removal. With no interruption, the original code also requested removal.</dd>
+          <dt>Decision</dt><dd>The image was marked in use by ID alone, but cleanup checked both ID and handler. That mismatch predated this PR, and a fix was already under review in #144238. I skipped a duplicate report.</dd>
+        </dl>
         <div class="case-links">
-          <a href="https://github.com/Effect-TS/effect/pull/10802#issuecomment-7058087237">My comment · #10802</a>
-          <a href="https://github.com/Effect-TS/effect/pull/10802#issuecomment-7059476473">Author’s response · #10802</a>
-          <a href="https://github.com/Effect-TS/effect/commit/bb42e60d9beff09e4f2790effc592b8e1f14316a">Type fix and tests</a>
+          <a href="https://github.com/kubernetes/kubernetes/pull/144628">Reviewed PR · #144628</a>
+          <a href="https://github.com/kubernetes/kubernetes/pull/144238">Related fix · #144238</a>
         </div>
       </article>
-
+      <article class="case">
+        <p class="eyebrow">DeepMind MuJoCo Menagerie · No comment</p>
+        <h3>The gripper fingers moved farther out of sync.</h3>
+        <dl>
+          <dt>Finding</dt><dd>In MuJoCo 4.2.0 at a 1 ms time step, the peak difference in finger travel rose from 0.748 mm to 1.069 mm.</dd>
+          <dt>Evidence</dt><dd>I ran eight full-robot simulations of Taku across two model revisions, MuJoCo 3.3.7 and 4.2.0, and time steps of 0.5 and 1 ms. After rapid reversals and two seconds of reopening, the new model’s mismatch was below 0.004 mm in all four runs.</dd>
+          <dt>Decision</dt><dd>The grippers reopened every time with no simulation warnings. The brief difference alone didn’t show a loss of function in these empty-gripper tests.</dd>
+        </dl>
+        <div class="case-links">
+          <a href="https://github.com/google-deepmind/mujoco_menagerie/pull/398">Reviewed PR · #398</a>
+          <a href="https://github.com/google-deepmind/mujoco_menagerie/pull/398/files">Model changes · #398</a>
+        </div>
+      </article>
     </div>
     <p class="hero-actions" id="patterns">
-      <a class="button" id="patterns-title" href="../"><span id="arc9-title">How did I check these findings before posting?</span></a>
+      <a class="button" id="patterns-title" href="../"><span id="arc9-title">Read the technical article <span aria-hidden="true">→</span> Hudi test results and the Felix event timeline</span></a>
     </p>
   </section>
   <section class="section" id="reviews" aria-labelledby="review-title" tabindex="-1">
@@ -284,14 +309,14 @@
   <td><a href="https://github.com/Effect-TS/effect/pull/10802#issuecomment-7058087237" aria-label="Review comment on Effect #10802">Review comment</a> &middot; <a href="https://github.com/Effect-TS/effect/pull/10802#issuecomment-7059476473">Response</a></td>
 </tr>
 <tr data-project="apache/fluss" data-status="direct">
-  <td><a class="pr" href="https://github.com/apache/fluss/pull/5289">Fluss <span>#5289</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/fluss/pull/5289">Apache Fluss <span>#5289</span></a></td>
   <td><span class="status direct">Feedback adopted</span></td>
-  <td><a href="https://github.com/apache/fluss/pull/5289#issuecomment-7041135080" aria-label="Review comment on Fluss #5289">Review comment</a> &middot; <a href="https://github.com/apache/fluss/pull/5289#issuecomment-7042165341">Response</a></td>
+  <td><a href="https://github.com/apache/fluss/pull/5289#issuecomment-7041135080" aria-label="Review comment on Apache Fluss #5289">Review comment</a> &middot; <a href="https://github.com/apache/fluss/pull/5289#issuecomment-7042165341">Response</a></td>
 </tr>
 <tr data-project="apache/parquet-java" data-status="direct">
-  <td><a class="pr" href="https://github.com/apache/parquet-java/pull/3971">Parquet Java <span>#3971</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/parquet-java/pull/3971">Apache Parquet Java <span>#3971</span></a></td>
   <td><span class="status direct">Feedback adopted</span></td>
-  <td><a href="https://github.com/apache/parquet-java/pull/3971#issuecomment-7008959429" aria-label="Review comment on Parquet Java #3971">Review comment</a> &middot; <a href="https://github.com/apache/parquet-java/pull/3971#issuecomment-7010733769">Response</a></td>
+  <td><a href="https://github.com/apache/parquet-java/pull/3971#issuecomment-7008959429" aria-label="Review comment on Apache Parquet Java #3971">Review comment</a> &middot; <a href="https://github.com/apache/parquet-java/pull/3971#issuecomment-7010733769">Response</a></td>
 </tr>
 <tr data-project="prometheus/prometheus" data-status="direct">
   <td><a class="pr" href="https://github.com/prometheus/prometheus/pull/20561">Prometheus <span>#20561</span></a></td>
@@ -304,9 +329,9 @@
   <td><a href="https://github.com/prometheus/prometheus/pull/20560#issuecomment-7161025633" aria-label="Review comment on Prometheus #20560">Review comment</a> &middot; <a href="https://github.com/prometheus/prometheus/pull/20560#issuecomment-7161325917">Response</a></td>
 </tr>
 <tr data-project="apache/tika" data-status="direct">
-  <td><a class="pr" href="https://github.com/apache/tika/pull/3654">Tika <span>#3654</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/tika/pull/3654">Apache Tika <span>#3654</span></a></td>
   <td><span class="status direct">Feedback adopted</span></td>
-  <td><a href="https://github.com/apache/tika/pull/3654#issuecomment-7105708451" aria-label="Review comment on Tika #3654">Review comment</a> &middot; <a href="https://github.com/apache/tika/pull/3654#issuecomment-7121411684">Response</a></td>
+  <td><a href="https://github.com/apache/tika/pull/3654#issuecomment-7105708451" aria-label="Review comment on Apache Tika #3654">Review comment</a> &middot; <a href="https://github.com/apache/tika/pull/3654#issuecomment-7121411684">Response</a></td>
 </tr>
 <tr data-project="apache/flink" data-status="direct">
   <td><a class="pr" href="https://github.com/apache/flink/pull/30075">Apache Flink <span>#30075</span></a></td>
@@ -324,9 +349,9 @@
   <td><a href="https://github.com/apache/iceberg-go/pull/2729#issuecomment-7235193123" aria-label="Review comment on Apache Iceberg Go #2729">Review comment</a> &middot; <a href="https://github.com/apache/iceberg-go/pull/2729#issuecomment-7235970557">Response</a></td>
 </tr>
 <tr data-project="apache/hbase" data-status="direct">
-  <td><a class="pr" href="https://github.com/apache/hbase/pull/8939">HBase <span>#8939</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/hbase/pull/8939">Apache HBase <span>#8939</span></a></td>
   <td><span class="status direct">Feedback adopted</span></td>
-  <td><a href="https://github.com/apache/hbase/pull/8939#issuecomment-7234199937" aria-label="Review comment on HBase #8939">Review comment</a> &middot; <a href="https://github.com/apache/hbase/pull/8939#issuecomment-7237302189">Response</a></td>
+  <td><a href="https://github.com/apache/hbase/pull/8939#issuecomment-7234199937" aria-label="Review comment on Apache HBase #8939">Review comment</a> &middot; <a href="https://github.com/apache/hbase/pull/8939#issuecomment-7237302189">Response</a></td>
 </tr>
 <tr data-project="temporalio/temporal" data-status="direct">
   <td><a class="pr" href="https://github.com/temporalio/temporal/pull/13337">Temporal <span>#13337</span></a></td>
@@ -334,9 +359,9 @@
   <td><a href="https://github.com/temporalio/temporal/pull/13337#issuecomment-7209726645" aria-label="Review comment on Temporal #13337">Review comment</a> &middot; <a href="https://github.com/temporalio/temporal/pull/13337#issuecomment-7236234322">Response</a></td>
 </tr>
 <tr data-project="apache/pinot" data-status="direct">
-  <td><a class="pr" href="https://github.com/apache/pinot/pull/20399">Pinot <span>#20399</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/pinot/pull/20399">Apache Pinot <span>#20399</span></a></td>
   <td><span class="status direct">Feedback adopted</span></td>
-  <td><a href="https://github.com/apache/pinot/pull/20399#issuecomment-7223673877" aria-label="Review comment on Pinot #20399">Review comment</a> &middot; <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7229459595">Response</a></td>
+  <td><a href="https://github.com/apache/pinot/pull/20399#issuecomment-7223673877" aria-label="Review comment on Apache Pinot #20399">Review comment</a> &middot; <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7229459595">Response</a></td>
 </tr>
 <tr data-project="apache/arrow-rs" data-status="direct">
   <td><a class="pr" href="https://github.com/apache/arrow-rs/pull/12459">Apache Arrow Rust <span>#12459</span></a></td>
@@ -399,14 +424,14 @@
   <td><a href="https://github.com/apache/datafusion/pull/27796#issuecomment-7231358617" aria-label="Review comment on Apache DataFusion #27796">Review comment</a> &middot; <a href="https://github.com/apache/datafusion/pull/27796#issuecomment-7479683489">Response</a></td>
 </tr>
 <tr data-project="apache/pinot" data-status="direct">
-  <td><a class="pr" href="https://github.com/apache/pinot/pull/20401">Pinot <span>#20401</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/pinot/pull/20401">Apache Pinot <span>#20401</span></a></td>
   <td><span class="status direct">Feedback adopted</span></td>
-  <td><a href="https://github.com/apache/pinot/pull/20401#issuecomment-7230456199" aria-label="Review comment on Pinot #20401">Review comment</a> &middot; <a href="https://github.com/apache/pinot/pull/20401#discussion_r4878062066">Response</a></td>
+  <td><a href="https://github.com/apache/pinot/pull/20401#issuecomment-7230456199" aria-label="Review comment on Apache Pinot #20401">Review comment</a> &middot; <a href="https://github.com/apache/pinot/pull/20401#discussion_r4878062066">Response</a></td>
 </tr>
 <tr data-project="apache/iceberg-python" data-status="direct">
-  <td><a class="pr" href="https://github.com/apache/iceberg-python/pull/4551">PyIceberg <span>#4551</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/iceberg-python/pull/4551">Apache Iceberg Python (PyIceberg) <span>#4551</span></a></td>
   <td><span class="status direct">Feedback adopted</span></td>
-  <td><a href="https://github.com/apache/iceberg-python/pull/4551#issuecomment-7351235030" aria-label="Review comment on PyIceberg #4551">Review comment</a> &middot; <a href="https://github.com/apache/iceberg-python/pull/4551#issuecomment-7463974175">Response</a></td>
+  <td><a href="https://github.com/apache/iceberg-python/pull/4551#issuecomment-7351235030" aria-label="Review comment on Apache Iceberg Python (PyIceberg) #4551">Review comment</a> &middot; <a href="https://github.com/apache/iceberg-python/pull/4551#issuecomment-7463974175">Response</a></td>
 </tr>
 <tr data-project="redis/mcp-redis" data-status="direct">
   <td><a class="pr" href="https://github.com/redis/mcp-redis/pull/221">Redis MCP <span>#221</span></a></td>
@@ -509,9 +534,9 @@
   <td><a href="https://github.com/temporalio/temporal/pull/13188#issuecomment-7056794879" aria-label="Review comment on Temporal #13188">Review comment</a> &middot; <a href="https://github.com/temporalio/temporal/commit/e785e4a1b4312fd321b40a6be875b8fb549d647e">Matching change</a></td>
 </tr>
 <tr data-project="apache/seatunnel" data-status="inferred">
-  <td><a class="pr" href="https://github.com/apache/seatunnel/pull/13516">SeaTunnel <span>#13516</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/seatunnel/pull/13516">Apache SeaTunnel <span>#13516</span></a></td>
   <td><span class="status inferred">Inferred adoption</span></td>
-  <td><a href="https://github.com/apache/seatunnel/pull/13516#issuecomment-7231904217" aria-label="Review comment on SeaTunnel #13516">Review comment</a> &middot; <a href="https://github.com/apache/seatunnel/commit/96ab7db89012025acc73156b8a2927ab50f10b4f">Matching change</a></td>
+  <td><a href="https://github.com/apache/seatunnel/pull/13516#issuecomment-7231904217" aria-label="Review comment on Apache SeaTunnel #13516">Review comment</a> &middot; <a href="https://github.com/apache/seatunnel/commit/96ab7db89012025acc73156b8a2927ab50f10b4f">Matching change</a></td>
 </tr>
 <tr data-project="clickhouse/clickhouse" data-status="inferred">
   <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/133268">ClickHouse <span>#133268</span></a></td>
@@ -629,9 +654,9 @@
   <td><a href="https://github.com/pytorch/pytorch/pull/208646#issuecomment-7555978396" aria-label="Review comment on PyTorch #208646">Review comment</a></td>
 </tr>
 <tr data-project="apache/pinot" data-status="closed">
-  <td><a class="pr" href="https://github.com/apache/pinot/pull/20389">Pinot <span>#20389</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/pinot/pull/20389">Apache Pinot <span>#20389</span></a></td>
   <td><span class="status closed">Closed without confirmation</span></td>
-  <td><a href="https://github.com/apache/pinot/pull/20389#issuecomment-7218853362" aria-label="Review comment on Pinot #20389">Review comment</a> &middot; <a href="https://github.com/apache/pinot/pull/20389#issuecomment-7226327097">Author reply</a></td>
+  <td><a href="https://github.com/apache/pinot/pull/20389#issuecomment-7218853362" aria-label="Review comment on Apache Pinot #20389">Review comment</a> &middot; <a href="https://github.com/apache/pinot/pull/20389#issuecomment-7226327097">Author reply</a></td>
 </tr>
 <tr data-project="sgl-project/sglang" data-status="closed">
   <td><a class="pr" href="https://github.com/sgl-project/sglang/pull/51683">SGLang <span>#51683</span></a></td>
@@ -669,9 +694,9 @@
   <td><a href="https://github.com/temporalio/temporal/pull/13245#issuecomment-7130945988" aria-label="Review comment on Temporal #13245">Review comment</a></td>
 </tr>
 <tr data-project="apache/solr" data-status="closed">
-  <td><a class="pr" href="https://github.com/apache/solr/pull/5391">Solr <span>#5391</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/solr/pull/5391">Apache Solr <span>#5391</span></a></td>
   <td><span class="status closed">Closed without confirmation</span></td>
-  <td><a href="https://github.com/apache/solr/pull/5391#issuecomment-7217646168" aria-label="Review comment on Solr #5391">Review comment</a></td>
+  <td><a href="https://github.com/apache/solr/pull/5391#issuecomment-7217646168" aria-label="Review comment on Apache Solr #5391">Review comment</a></td>
 </tr>
 <tr data-project="apache/arrow" data-status="closed">
   <td><a class="pr" href="https://github.com/apache/arrow/pull/55694">Apache Arrow <span>#55694</span></a></td>
@@ -751,7 +776,7 @@
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="allenai/olmoearth_pretrain" data-status="quiet">
-  <td><a class="pr" href="https://github.com/allenai/olmoearth_pretrain/pull/729">Ai2 OlmoEarth <span>#729</span></a></td>
+  <td><a class="pr" href="https://github.com/allenai/olmoearth_pretrain/pull/729">Ai2 OLMoEarth <span>#729</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
@@ -1016,17 +1041,17 @@
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/beam" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/beam/pull/41529">Beam <span>#41529</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/beam/pull/41529">Apache Beam <span>#41529</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/beam" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/beam/pull/41446">Beam <span>#41446</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/beam/pull/41446">Apache Beam <span>#41446</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/bookkeeper" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/bookkeeper/pull/4930">BookKeeper <span>#4930</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/bookkeeper/pull/4930">Apache BookKeeper <span>#4930</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
@@ -1091,7 +1116,7 @@
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/doris" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/doris/pull/70820">Doris <span>#70820</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/doris/pull/70820">Apache Doris <span>#70820</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
@@ -1216,37 +1241,37 @@
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/iceberg-rust" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/iceberg-rust/pull/3756">Iceberg Rust <span>#3756</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/iceberg-rust/pull/3756">Apache Iceberg Rust <span>#3756</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/iceberg-rust" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/iceberg-rust/pull/3732">Iceberg Rust <span>#3732</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/iceberg-rust/pull/3732">Apache Iceberg Rust <span>#3732</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/jackrabbit-oak" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/jackrabbit-oak/pull/3313">Jackrabbit Oak <span>#3313</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/jackrabbit-oak/pull/3313">Apache Jackrabbit Oak <span>#3313</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/lucene" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/lucene/pull/17067">Lucene <span>#17067</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/lucene/pull/17067">Apache Lucene <span>#17067</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/lucene" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/lucene/pull/17060">Lucene <span>#17060</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/lucene/pull/17060">Apache Lucene <span>#17060</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/lucene" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/lucene/pull/17053">Lucene <span>#17053</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/lucene/pull/17053">Apache Lucene <span>#17053</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/lucene" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/lucene/pull/17047">Lucene <span>#17047</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/lucene/pull/17047">Apache Lucene <span>#17047</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
@@ -1286,12 +1311,12 @@
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/parquet-java" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/parquet-java/pull/3990">Parquet Java <span>#3990</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/parquet-java/pull/3990">Apache Parquet Java <span>#3990</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/parquet-java" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/parquet-java/pull/3989">Parquet Java <span>#3989</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/parquet-java/pull/3989">Apache Parquet Java <span>#3989</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
@@ -1466,7 +1491,7 @@
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/pinot" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/pinot/pull/20398">Pinot <span>#20398</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/pinot/pull/20398">Apache Pinot <span>#20398</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
@@ -1576,7 +1601,7 @@
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/iceberg-python" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/iceberg-python/pull/4513">PyIceberg <span>#4513</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/iceberg-python/pull/4513">Apache Iceberg Python (PyIceberg) <span>#4513</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
@@ -1711,7 +1736,7 @@
   <td><span aria-label="No public comment">—</span></td>
 </tr>
 <tr data-project="apache/beam" data-status="quiet">
-  <td><a class="pr" href="https://github.com/apache/beam/pull/41901">Beam <span>#41901</span></a></td>
+  <td><a class="pr" href="https://github.com/apache/beam/pull/41901">Apache Beam <span>#41901</span></a></td>
   <td><span class="status quiet">No comment</span></td>
   <td><span aria-label="No public comment">—</span></td>
 </tr>
