@@ -1,0 +1,68 @@
+"""Refresh portfolio/index.html from its review rows. Use --check to detect stale totals."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+
+PAGE = Path(__file__).resolve().parents[1] / "portfolio/index.html"
+
+
+def render(html):
+    # Share the exact outcome labels used by the browser's filter.
+    labels = dict(json.loads(re.search(r'const directLabels = new Map\((\[.*?\])\);', html, re.S)[1]))
+    totals = Counter()
+    seen = set()
+    rows = re.findall(r'<tr\b[^>]*data-project=.*?</tr>', html, re.S)
+    if not rows or len(rows) != html.count('class="pr"'):
+        raise ValueError("Check review row markup before updating totals")
+    for row in rows:
+        url = re.search(r'class="pr" href="([^"]+)"', row)[1].lower().rstrip("/")
+        if url in seen:
+            raise ValueError(f"Duplicate PR: {url}")
+        seen.add(url)
+        status = re.search(r'data-status="([^"]+)"', row)[1]
+        if status not in {"direct", "quiet", "inferred", "independent", "pending", "closed"}:
+            raise ValueError(f"Unknown outcome for {url}: {status}")
+        totals[status] += 1
+        if status == "direct":
+            label = re.search(r'class="status direct">([^<]+)<', row)[1].strip()
+            totals[labels[label]] += 1
+
+    totals["all"] = len(rows)
+    totals["public"] = len(rows) - totals["quiet"]
+    if totals["direct"] != totals["acted"] + totals["confirmed"]:
+        raise ValueError("Direct responses must split into action and confirmation")
+
+    def replace(pattern, value):
+        nonlocal html
+        html, n = re.subn(pattern, lambda m: m[1] + str(value) + m[2], html)
+        if n != 1:
+            raise ValueError(f"Expected one match for {pattern}, got {n}")
+
+    def count(m):
+        return m[1] + str(totals[m[2]])
+
+    html = re.sub(r'(data-total="(\w+)">)\d*', count, html)
+    replace(r'(<div class="meter" aria-hidden="true">).*?(</div>)',
+            f'<i style="flex:{totals["public"]}"></i><i style="flex:{totals["quiet"]}"></i>')
+    replace(r'(id="quiet-count">)\d+(</span>)', totals["quiet"])
+    replace(r'(id="count" role="status" tabindex="-1">).*?( reviews match)',
+            f'{len(rows)} of {len(rows)}')
+    replace(r'(<meta name="description" content=").*?(">)',
+            f'I reviewed {len(rows)} open-source PRs and commented on {totals["public"]}. '
+            f'Contributors acted on or confirmed my feedback on {totals["direct"]}. '
+            f'I list {totals["inferred"]} matching changes separately as inferred adoption.')
+    return html
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    source = PAGE.read_text(encoding="utf-8")
+    updated = render(source)
+    if updated != source:
+        if args.check:
+            parser.error("Stale summary. Run python tools/portfolio_stats.py")
+        PAGE.write_bytes(updated.encode("utf-8"))

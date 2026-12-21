@@ -72,6 +72,17 @@ table{line-height:1.4;margin:1.2rem 0}caption{padding-bottom:.4rem}td,th{vertica
 .levels samp{display:inline;font:inherit;font-family:Consolas,monospace}
 #guide{padding:.6rem 0;border-block:1px solid var(--line)}#guide table{color:var(--ink)}
 @media(max-width:480px){.timeline{padding:.55rem;font-size:.77rem}.tracks{font-size:.73rem}.timeline li span{overflow-wrap:anywhere}.timeline .inline{margin:.18rem 0}}
+.recall{font-size:.84rem;line-height:1.45;margin:.65rem 0}
+.recall div{display:grid;grid-template-columns:6.2em 1fr;gap:.55rem;border-top:1px solid var(--line);padding:.5rem 0}
+.recall dt{font-weight:650}.recall dd{margin:0}
+@media(max-width:520px){.recall div{grid-template-columns:1fr;gap:.08rem}}
+.number-line{display:grid;grid-template-columns:repeat(3,1fr);position:relative;margin:.75rem 0;color:var(--muted);font-size:.92em}
+.number-line::before{content:"";position:absolute;top:1.45rem;left:7%;right:7%;border-top:1px solid var(--muted)}
+.number-line b{display:block;font:600 1rem/1.1rem Consolas,monospace;color:var(--ink)}
+.number-line b::after{content:"";display:block;position:relative;margin:.05rem auto .25rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--a)}
+.number-line .mean::after{border-radius:0;background:var(--muted);width:2px}
+.fork .expected{padding-bottom:.8rem;border-bottom:1px solid var(--line);margin:0 0 .75rem}
+.fork .observed{font-weight:650}
 </style></head><body>
 <header><a href="https://github.com/shihchengwei-lab"><b>shihchengwei-lab</b></a><nav aria-label="Site and page navigation"><a href="../articles/">Articles</a><a href="../portfolio/">Portfolio</a><a href="#method">The method</a></nav></header>
 <main><article>
@@ -137,8 +148,15 @@ self.assertEqual(component.get_state(), before)</code></pre>
 <h2>What changed for the person running the query?</h2>
 <p>In <a href="https://github.com/apache/flink/pull/30202">Apache Flink</a>, a planner change aimed to avoid incorrect results when merging partial aggregates. The arithmetic in that stage already existed.</p>
 <p>I adapted the PR’s <a href="https://github.com/apache/flink/blob/ac8cb172ec4fe7782c49d80d58f7989806265a94/flink-table/flink-table-planner/src/test/java/org/apache/flink/table/planner/functions/MathAggFunctionITCase.java#L227-L255">SQL test</a>. Two groups started with the same large sum. I added 2 to one group. The two sums differed by 2, yet the new version reported no variation at all.</p>
-<p>Each sum was one unit from their average. Squaring those distances and averaging them gives a population variance of 1.</p>
-<figure class="fork"><figcaption>Measured results · Same SQL, same three rows, same settings</figcaption>
+<figure class="fork" id="flink-variance">
+<figcaption>Each sum relative to the mean</figcaption>
+<div class="number-line">
+  <span><b>−1</b>Lower sum</span>
+  <span><b class="mean">0</b>Mean</span>
+  <span><b>+1</b>Higher sum</span>
+</div>
+<p class="expected">Both sums are one unit from the mean. The average of their squared distances gives a population variance of <strong>1</strong>.</p>
+<div class="observed">Same SQL, same three rows, same settings</div>
 <div class="branches"><div>Base<b class="yes">Variance = 1</b></div><div>PR<b class="no">Variance = 0</b></div></div></figure>
 <p>My reading of the code suggests a switch from two stages to one. I measured the outputs. I didn’t capture the execution plans or trace the intermediate arithmetic.</p>
 <details><summary>How the code could explain the zero</summary>
@@ -230,6 +248,18 @@ function reveal(count, pause=false){
 }
 function focusOn(node){node.focus({preventScroll:true});node.scrollIntoView({block:'start'})}
 function readAll(){reveal(3)}
+// Each recap belongs to the vote immediately after that evidence.
+const recaps = [
+  null,
+  [
+    ['Concordia', 'The test checks the error and the old image mode. It doesn’t check the name setting.'],
+    ['FairChem', 'The test covers cleanup after a successful call. It doesn’t cover the two-flag error.']
+  ],
+  [
+    ['Concordia', 'The loader logged the error and returned. My test asked the same agent to act.'],
+    ['FairChem', 'My test reused the failed object. The built-in retry I traced used fresh batches after an out-of-memory error.']
+  ]
+];
 cards.forEach((card,i)=>{
   card.setAttribute('role','group');
   card.setAttribute('aria-labelledby','prompt'+i);
@@ -248,7 +278,18 @@ cards.forEach((card,i)=>{
   });
   const jump=label('button','Read without voting','plain');
   jump.onclick=()=>{readAll();focusOn(stages[i].querySelector('.axis'))};
-  card.append(label('div','Your call · '+(i+1)+' of 3','axis'),heading,label('small',i?'':'You can change your mind as the evidence comes in.'),bar);
+  card.append(label('div','Your call · '+(i+1)+' of 3','axis'),heading);
+  if(recaps[i]){
+    const recap=document.createElement('dl');
+    recap.className='recall';
+    for(const [project,fact] of recaps[i]){
+      const row=document.createElement('div');
+      row.append(label('dt',project),label('dd',fact));
+      recap.append(row);
+    }
+    card.append(recap);
+  }
+  card.append(label('small',i?'':'You can change your mind as the evidence comes in.'),bar);
   if(i)card.append(jump);
 });
 stages.forEach(stage=>stage.querySelector('.axis').tabIndex=-1);

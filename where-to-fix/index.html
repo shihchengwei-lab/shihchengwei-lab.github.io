@@ -82,6 +82,11 @@ table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{border-bottom:1
 .waitline::after{height:9px;clip-path:polygon(0 43%,calc(100% - 7px) 43%,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,calc(100% - 7px) 57%,0 57%)}
 #retry[data-alt=true] .route strong{border-style:dashed}
 @media(max-width:360px){.route{font-size:.95em}.route .waitline{margin:0 .2rem;gap:.1rem}}
+.hint{font-size:.92em;line-height:1.45;margin:.4rem 0 .7rem;color:var(--muted)}
+#motion .hint{margin-top:0}
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;text-align:center;margin:.5rem 0;font-size:.92em}
+.limits b{display:block;color:var(--a)}
+.limits span+span b{color:var(--b)}
 </style>
 <header><a href="https://github.com/shihchengwei-lab"><b>shihchengwei-lab</b></a><nav aria-label="Site and page navigation"><a href="../articles/">Articles</a><a href="../portfolio/">Portfolio</a><a href="#test">The test</a><a href="#examples">Examples</a></nav></header>
 <main><article>
@@ -92,6 +97,7 @@ table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{border-bottom:1
 <p>In <a href="https://github.com/allenai/molmospaces/issues/261">MolmoSpaces</a>, a robot can take eight actions between camera frames. To measure jerk, the rate at which acceleration changes, the scorer needs the time between recorded positions. Fixing the clock is easy. Can it recover the motion?</p>
 <p>I built two motions that leave exactly the same log.</p>
 <figure id="motion" aria-label="Experiment with sampling a simulated joint">
+<p class="hint">Try <b>Every step</b>, then <b>8th</b> or <b>15th</b>. Uncheck <b>Show skipped steps</b> to see only what the scorer gets. Watch the lower graph.</p>
 <div class="row"><label for="stride"><b id="setting">Record every 8th step</b></label><div class="keys" style="gap:.3em"><button data-k="1">Every step</button><button data-k="8">8th</button><button data-k="15">15th</button></div></div>
 <input type="range" min="1" max="15" step="1" value="8" id="stride" aria-label="Steps between recorded positions">
 <div class="row"><div class="keys"><span class="a">● Motion A</span><span class="b">◆ Motion B</span></div><label><input type="checkbox" id="reveal" checked> Show skipped steps</label></div>
@@ -101,7 +107,7 @@ table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{border-bottom:1
 <figcaption>The markers show what the scorer gets. The circle and diamond can overlap even when the angles differ slightly. The lower chart magnifies the difference. Both charts show steps 0–60. Each score uses all positions sampled at that interval during the 241-position run. Scores are in rad/s³.</figcaption>
 <noscript>Enable JavaScript for the interactive plots. Recording every 15th step also gives identical scores of 0.495.</noscript>
 </figure>
-<p>Try <b>Every step</b>, then <b>8th</b> or <b>15th</b>. Turn off <b>Show skipped steps</b>. At either interval, every recorded difference is exactly zero. With every step recorded, B scores 8.3 times as high as A.</p>
+<p>When recording every 8th or 15th step, every recorded difference is exactly zero. With every step recorded, B scores 8.3 times as high as A.</p>
 <p>I chose those intervals on purpose. I added a small, varying offset to motion A that goes to zero at every multiple of 8 or 15. The logs agree before we round anything. You could give the scorer an infinitely precise clock and it would still have to give the same answer for both.</p>
 <details><summary>Reproduce the scores in Python</summary>
 <p>This is a constructed example for one joint. With evenly spaced samples, the <a href="https://github.com/allenai/molmospaces/blob/cc00b504d1932a35b53b196271811625033167ff/scripts/benchmarks/eval_to_csv.py#L79-L96">scoring calculation</a> takes the mean absolute third difference in position and divides by the cube of the time interval. The control changes both the positions retained and the interval used.</p>
@@ -142,6 +148,7 @@ g(a) = h(f(a)) = h(f(b)) = g(b)</code></pre>
 <p>Here’s what happens to one of those values. Switch writers and follow the arrow into the page summary.</p>
 <figure class="diagram" id="tsfile" data-alt="false" aria-label="Which value feeds the page summary?">
 <div class="axis">TsFile &nbsp; / &nbsp; Query for 1.25</div>
+<p class="hint">Switch writers. Follow the line into <b>Page summary</b>, then compare the shortcut with the full scan.</p>
 <div class="switch" role="group" aria-label="Source of page statistics"><button aria-pressed="true">Original writer</button><button aria-pressed="false">Local prototype</button></div>
 <div class="flow">
 <div class="node"><small>Input</small><b>1.25</b></div>
@@ -159,7 +166,7 @@ g(a) = h(f(a)) = h(f(b)) = g(b)</code></pre>
 <div class="outcome first">Shortcut<b class="base">Match</b><b class="alt">No match</b></div><div></div>
 <div class="outcome">Full scan<b>No match</b></div>
 </div>
-<figcaption aria-live="polite"><span class="base">The summary uses the input. The shortcut accepts a row that a full scan rejects.</span><span class="alt">The encoder tells the page writer what a reader will get. Both checks now reject the row.</span></figcaption>
+<figcaption aria-live="polite"><span class="base">The summary uses the input. The shortcut accepts a row that a full scan rejects.</span><span class="alt">The summary changes from 1.25 to 1.0. The shortcut now rejects the row, just as the full scan did.</span></figcaption>
 </figure>
 <p>I also tested two single-value files. Both summaries gave the same answer to the query. Only one was right.</p>
 <table><thead><tr><th scope="col">Encoding</th><th scope="col">All rows match 1.25?</th><th scope="col">Value read back</th></tr></thead><tbody><tr><td><code>PLAIN</code></td><td>Yes</td><td>1.25</td></tr><tr><td><code>TS_2DIFF</code></td><td>Yes</td><td>1.0</td></tr></tbody></table>
@@ -172,20 +179,22 @@ g(a) = h(f(a)) = h(f(b)) = g(b)</code></pre>
 <p>I tested the snapshot case with a mock service. It rejected every memory resume and would accept a disk boot. I haven’t verified that the live service sends this error with that delay.</p>
 <figure class="diagram" id="retry" data-alt="false" aria-label="Retry timing for a rejected memory snapshot">
 <div class="axis">OpenAgentCore &nbsp; / &nbsp; 90-second budget</div>
+<p class="hint">Switch between the two paths. The wait stays the same. Which operation runs next?</p>
 <div class="switch" role="group" aria-label="Retry behavior"><button aria-pressed="true">Observed</button><button aria-pressed="false">Proposed</button></div>
 <div class="time">
 <div class="ticks"><span>0 s · Snapshot rejected</span><span>90 s · Deadline</span></div>
 <div class="track"><div class="limit">60 s per attempt</div></div>
 <div class="track"><div class="delay">61 s requested wait</div><div class="remain">~29 s left</div></div>
 <div class="interval"><span>0 s</span><b style="position:absolute;left:67.7778%;transform:translateX(-50%)">61 s</b><span>90 s</span></div>
+<div class="limits"><span>90 s overall <b>~29 s left</b></span><span>60 s per attempt <b>1 s over</b></span></div>
 <div class="route" aria-live="polite">
 <span>Memory</span><span class="waitline">Wait 61 s</span>
 <strong class="base">Memory <span aria-hidden="true">×</span></strong><strong class="alt">Disk <span aria-hidden="true">?</span></strong>
 </div>
 <div class="event">
-<div class="base">The mock rejects the snapshot again. No disk request arrives.</div><div class="alt">Request a disk boot for this sandbox. Whether it would finish in time is unknown.</div></div>
+<div class="base">The mock rejects the snapshot again.</div><div class="alt">Request a disk boot for this sandbox. Whether it would finish in time is unknown.</div></div>
 </div>
-<figcaption aria-live="polite"><span class="base">The wait fits the overall budget but exceeds the first attempt’s limit by one second.</span><span class="alt">Proposed only. Keep the 61-second wait and change which operation runs next.</span></figcaption>
+<figcaption aria-live="polite"><span class="base">No disk request arrives.</span><span class="alt">Proposed only. Keep the 61-second wait and change which operation runs next.</span></figcaption>
 </figure>
 <p>The <a href="https://github.com/MiniMax-AI/OpenAgentCore/blob/31d2fa7dab74421ed4c8577ae36b49c40e531b99/internal/sandbox/e2b.go#L550-L566">provider code</a> recognized the snapshot error. With too little time left in that attempt to wait 61 seconds, it returned the error to the <a href="https://github.com/MiniMax-AI/OpenAgentCore/blob/31d2fa7dab74421ed4c8577ae36b49c40e531b99/internal/dispatcher/dispatcher.go#L592-L640">retry loop</a>. The error survived the handoff. After waiting, the loop tried memory again and never requested a disk boot.</p>
 <p>I’d let the provider suggest disk recovery for this sandbox and this start only. The loop can decide whether it can afford the wait. Even with 29 seconds left, a disk boot might time out. The loop could interpret the error itself, but then it would need to know which provider errors justify losing running processes.</p>

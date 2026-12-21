@@ -35,6 +35,45 @@
   addEventListener("hashchange", followOldBookmark);
 </script>
 <link rel="stylesheet" href="./site.css?v=essay2">
+<style>
+.guide-visual{--accent:#00685e;--warn:#993e1b;margin:1rem 0;padding:.85rem;border:1px solid var(--rule);border-radius:.55rem;font-size:.85rem;line-height:1.45}
+@media(prefers-color-scheme:dark){.guide-visual{--accent:#7edac8;--warn:#ffb18a}}
+.guide-visual caption,.events figcaption,.decision figcaption{font-size:1rem;font-weight:700;text-align:left;margin-bottom:.6rem}
+.guide-visual :is(th,td){width:31%;font-size:inherit;color:inherit;vertical-align:middle;border-bottom:1px solid var(--rule)}
+.guide-visual thead th{color:var(--muted);font-weight:500}
+.guide-visual td b,.release,.decision b{color:var(--accent)}
+#datasets figcaption{margin-top:.6rem;color:var(--muted)}
+#datasets code{overflow-wrap:anywhere}
+.events>div{display:grid;grid-template-columns:28% 1fr;gap:.7rem;border-top:1px solid var(--rule);padding:.55rem 0}
+.events>div:last-child{padding-bottom:0}
+.events ol{list-style:none;margin:0;padding:0 0 0 1rem}
+.events li{position:relative;padding-bottom:.45rem}
+.events li:last-child{padding:0}
+.events li:before,.events li:not(:last-child):after{position:absolute;content:"";left:-.8rem;top:.7em;background:var(--control);width:1px;height:100%}
+.events li:before{z-index:1;width:.46rem;height:.46rem;border-radius:50%;transform:translate(-45%,-50%);background:currentColor}
+.stop{color:var(--warn)}
+.release,.stop{font-weight:700}
+.decision{text-align:center}
+.decision figcaption{text-align:center;margin:0}
+.decision strong,.decision b{display:block}
+.branches,.outcomes{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.branches>div,.outcomes span{background:var(--surface);border-radius:.4rem;padding:.55rem}
+.branches strong{margin:.25rem 0}
+.branches:before,.gate:before,.gate:after{content:"↓";display:block;grid-column:1/-1;text-align:center;color:var(--accent);line-height:1.8}
+.branches{row-gap:0}
+.outcomes span:last-child b{color:var(--muted)}
+@media(max-width:480px){.guide-visual{padding:.6rem;font-size:.79rem}.guide-visual table{font-size:inherit}.guide-visual :is(td,th){padding-right:.18rem}.branches>div,.outcomes span{padding:.42rem}.events>div{grid-template-columns:26% 1fr}}
+#hudi th{width:23%}
+#hudi td{width:auto;border-bottom:1px solid var(--rule)}
+#hudi td.stop{color:var(--warn)}
+#hudi td.release{color:var(--accent)}
+#hudi th:first-child{width:34%}
+#hudi th:last-child{width:20%}
+#hudi td,#hudi thead th:not(:first-child){text-align:center}
+#hudi small{display:block;color:var(--muted);font-size:.85em;font-weight:500}
+#hudi .what-if{background:var(--surface)}
+#hudi figcaption{margin-top:.7rem;color:var(--muted)}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,33 +100,66 @@
     <p>Run the example on the commit the PR started from and on the proposed change. Keep the input and settings fixed. Record both commit IDs and results. Keep the AI’s prediction separate from what you observed.</p>
 
     <h2>Compare the same input on both versions</h2>
-    <p>In a <a href="https://github.com/huggingface/datasets/pull/9351">Hugging Face Datasets change</a>, the author was fixing a crash on resume. The new test used Python data. The reported crash involved Parquet files. I read the Parquet files with two workers, four files and 1,200 shuffled rows, recording row IDs on both sides of the checkpoint.</p>
-    <p><strong>First run.</strong> The old version crashed. The proposed fix finished, but 15 IDs appeared twice, including row 56. The crash left me with no count to compare against.</p>
-    <p><strong>Control run.</strong> I set <code>max_buffer_input_shards</code> to <code>1</code> on both versions to stop the reader from interleaving files. Both finished. Both repeated the same 38 IDs in the same order.</p>
-    <p>That showed duplicates could occur without the patch. It still didn’t tell me whether the patch affected the original 15 repeats. Someone had already <a href="https://github.com/huggingface/datasets/issues/7901#issuecomment-5259935685">traced the replay</a>. I saved the example and left the PR alone.</p>
-    <p>If the PR promises to prevent duplicates, the same result on both versions would be worth reporting. It would show the fix still misses a case.</p>
+    <p>The <a href="https://github.com/huggingface/datasets/pull/9351">Hugging Face Datasets change</a> aimed to fix a crash on resume. Its test used Python data, but the report involved Parquet. I logged row IDs across a checkpoint with two workers, four Parquet files and 1,200 shuffled rows.</p>
+    <figure class="guide-visual" id="datasets">
+      <table>
+        <caption>How many IDs appeared twice?</caption>
+        <thead><tr><th scope="col">File access</th><th scope="col">Original</th><th scope="col">PR</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Mixed</th><td>Crashed</td><td><b>15</b> IDs, including 56</td></tr>
+          <tr><th scope="row">One by one</th><td><b>38</b> IDs</td><td><b>38</b> IDs</td></tr>
+        </tbody>
+      </table>
+      <figcaption>I turned off file interleaving for the second run (<code>max_buffer_input_shards = 1</code>). Both versions repeated the same IDs in the same order.</figcaption>
+    </figure>
+    <p>Duplicates could happen without the patch. Did it cause the first 15? The crash left me no comparison. Someone had already <a href="https://github.com/huggingface/datasets/issues/7901#issuecomment-5259935685">traced the replay</a>, so I kept the example and left the PR alone.</p>
+    <p>Had the PR promised to prevent duplicates, the second row alone would have shown a missed case.</p>
 
     <h2>Check the events your test leaves out</h2>
-    <p>For a suspected resource leak, follow one object from acquisition through shutdown. List every event the real component sends for that object. Compare the list with your test, then repeat the test with the real component if you can.</p>
-    <p>I got this wrong on Apache Felix. My test sent <code>ADDED</code> while a dependency was stopping. The handler returned early. I stopped watching there, suggested adding <code>close()</code> and showed that it made the test pass. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My Felix review</a></p>
-    <p>The author ran two tests. In the unit test, sending <code>REMOVED</code> for the same event object after the late <code>ADDED</code> released the service.</p>
-    <p>The integration test used the real tracker. As the author explains, <code>ADDED</code> was queued. Closing the tracker handled <code>REMOVED</code> immediately and released the service before the queued <code>ADDED</code> ran. The test confirmed that every acquisition was matched by a release on that path. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests</a> · <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up</a></p>
+    <p>In Apache Felix, I suspected a leak when a handler returned early during shutdown. Adding <code>close()</code> made my test pass. I’d stopped watching too soon. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My Felix review</a></p>
+    <figure class="guide-visual events" id="felix-events">
+      <figcaption>When was the service released?</figcaption>
+      <div><strong>My test</strong><ol><li>Handle late <code>ADDED</code></li><li class="stop">Test ends</li></ol></div>
+      <div><strong>Unit test</strong><ol><li>Handle late <code>ADDED</code></li><li>Handle <code>REMOVED</code> for the same object</li><li class="release">Release service</li></ol></div>
+      <div><strong>Real tracker</strong><ol><li>Queue <code>ADDED</code></li><li>Close tracker and handle <code>REMOVED</code> immediately</li><li class="release">Release service</li><li>Run queued <code>ADDED</code></li></ol></div>
+    </figure>
+    <p>The author supplied the missing event in the unit test. The real tracker sequence follows the author’s explanation. The integration test checked that every acquisition had a matching release on that path. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests</a> · <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up</a></p>
+
+    <p>Track one object from acquisition through shutdown. Compare the events in your test with those the real component sends, then rerun with that component if you can.</p>
 
     <h2>Check what remains after an error</h2>
-    <p>Imagine a database that saves the first row, then rejects the second as a duplicate. A test that checks only for a duplicate-key error passes. If the write must succeed or fail as a whole, you also need to read the table back.</p>
-    <p>In Apache Hudi, the duplicate check skipped rows with a null key field. To test the write, start with an empty table, submit two copies of <code>(8, NULL)</code> in one statement and count the stored rows by <code>_hoodie_record_key</code>. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">SQL and observed result</a></p>
-    <p>My run stored the same key twice. After the fix, a project member reran the statement and checked both outcomes. The write raised a duplicate-key error <em>and the table stayed empty</em>. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix</a></p>
+    <p>Apache Hudi skipped the duplicate check when a key field was null. I submitted two copies of <code>(8, NULL)</code> in one statement to an empty table, then counted the rows by <code>_hoodie_record_key</code>. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">SQL and observed result</a></p>
+    <figure class="guide-visual" id="hudi">
+      <table>
+        <caption>Did the write reject both rows?</caption>
+        <thead><tr><th scope="col">Case</th><th scope="col">Duplicate error?</th><th scope="col">Rows left</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">My run</th><td>No</td><td>2</td><td class="stop">Fail</td></tr>
+          <tr class="what-if"><th scope="row">What if?<small>Hypothetical</small></th><td>Yes</td><td>1</td><td class="stop">Fail</td></tr>
+          <tr><th scope="row">After fix</th><td>Yes</td><td>0</td><td class="release">Pass</td></tr>
+        </tbody>
+      </table>
+      <figcaption>Checking only the error would let the middle case pass. A project member reran the statement after the fix and checked that the table stayed empty. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix</a></figcaption>
+    </figure>
 
     <h2>Decide which questions to send</h2>
-    <p><strong>Can an experiment settle it?</strong> In Apache Kafka, I asked who closed an evicted entry’s indexes if the next cache restore failed. Shutdown cancelled the scheduled deletion, and cleanup walked a cache that no longer held the entry. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7008198647">My Kafka review</a></p>
-    <p>Here’s the test I could have run before asking. Keep a reference to the indexes, force the next restore to fail before deletion runs, then check whether the indexes are still open after shutdown. The author confirmed the leak and added a regression test. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7015714823">Author’s fix and test</a></p>
-    <p><strong>Does the project need to choose a policy?</strong> In Apache Pinot, a user wanted to move data between clusters without the offsets that tell the destination where to resume reading. My test showed that the upload succeeded, but repair failed when it tried to read the missing position. <a href="https://github.com/apache/pinot/issues/20396">Original migration request</a> · <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7223673877">My Pinot review and test</a></p>
-    <p>Restarting at the earliest available position could replay records. Starting at the latest could skip messages. A test could demonstrate either risk. The author chose to pause repair for that partition, let the others continue and leave the restart position to the operator. <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7229459595">Author’s reasoning</a> · <a href="https://github.com/apache/pinot/commit/51ef06e40b5f2b61d53a69b85ee4a9d6cdd3584e">Change and tests</a></p>
+    <figure class="guide-visual decision" id="review-decision">
+      <figcaption>What can a test settle?</figcaption>
+      <div class="branches">
+        <div><b>Kafka</b><strong>Check the outcome.</strong>Do the indexes stay open after shutdown?</div>
+        <div><b>Pinot</b><strong>Show both risks.</strong>Tests can reveal repeated or skipped records. The project decides where to resume.</div>
+      </div>
+      <div class="gate"><strong>Can the author act on what I found?</strong></div>
+      <div class="outcomes"><span><b>Yes</b> Share the test or ask about the choice.</span><span><b>No</b> Keep the notes.</span></div>
+    </figure>
+    <p><strong>Kafka.</strong> Shutdown cancelled deletion of an evicted entry. Cleanup searched a cache that no longer held it. I asked who closed its indexes if the next restore failed. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7008198647">My Kafka review</a></p>
+    <p>I could have kept a reference to the indexes, forced the restore to fail before deletion and checked the indexes after shutdown. The author confirmed the leak and added a regression test. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7015714823">Author’s fix and test</a></p>
+    <p><strong>Pinot.</strong> A user wanted to move data between clusters without offsets. My test showed the upload worked, but repair needed a position to resume reading. <a href="https://github.com/apache/pinot/issues/20396">Original migration request</a> · <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7223673877">My Pinot review and test</a></p>
+    <p>Starting at the earliest position could replay records. Starting at the latest could skip them. The author chose to pause repair for that partition, leaving the choice to the operator while other partitions continued. <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7229459595">Author’s reasoning</a> · <a href="https://github.com/apache/pinot/commit/51ef06e40b5f2b61d53a69b85ee4a9d6cdd3584e">Change and tests</a></p>
 
     <h2 id="before-posting">Write a comment the author can use</h2>
     <p>Give the author a way to repeat the result, the reason it matters for this change and the decision you still need. Here’s how I’d phrase the Pinot question today.</p>
     <blockquote>In a controller test, I uploaded a segment with both offsets missing. The upload returned HTTP 200 and marked the segment <code>ONLINE</code>. Partition repair then failed while parsing the missing offset and created no successor segment. Should repair skip this partition until an operator supplies a position? Picking either end of the stream risks replaying or losing records.</blockquote>
-    <p>Before you post, ask yourself two questions. <em>What can I still verify on my own? What could the author do with my result?</em></p>
 
     <h2>Where these examples came from</h2>
     <figure class="review-chart" aria-label="Of 289 reviews, 86 had public feedback and 203 had no comment.">
