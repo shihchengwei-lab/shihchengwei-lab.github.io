@@ -25,7 +25,7 @@ li a:hover strong,li a:focus-visible strong{text-decoration:underline}
   <nav aria-label="Site navigation"><span aria-current="page">Articles</span><a href="../portfolio/">Portfolio</a></nav>
 </header>
 <main class="wrap" id="main" tabindex="-1">
-  <h1>Three questions I ask in code review</h1>
+  <h1>Four questions I ask in code review</h1>
   <ol>
     <li><a href="../"><strong>Is the bug real?</strong>
       <span>Check an AI finding against the original code. Sometimes the missing step is in your own test.</span></a></li>
@@ -33,6 +33,8 @@ li a:hover strong,li a:focus-visible strong{text-decoration:underline}
       <span>Compare two robot trajectories that look identical in the log. Find the last place the software can still tell them apart.</span></a></li>
     <li><a href="../implicit-contracts/"><strong>What did the software promise?</strong>
       <span>A missing name or a thousand missing connections? Decide which finding you’d report as new evidence comes in.</span></a></li>
+    <li><a href="../complexity-budget/"><strong>How much complexity is worth keeping?</strong>
+      <span>I withdrew a 631-line patch. Someone else proposed one line. What would the extra code have bought us?</span></a></li>
   </ol>
 </main>
 </body>

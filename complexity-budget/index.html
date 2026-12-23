@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://shihchengwei-lab.github.io/complexity-budget/">
+<meta property="og:url" content="https://shihchengwei-lab.github.io/complexity-budget/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="I Withdrew a 631-Line PR. Someone Else Proposed One Line.">
+<meta property="og:description" content="Compare two proposals for a missing benchmark note, then decide which guarantees are worth maintaining.">
+<title>I Withdrew a 631-Line PR. Someone Else Proposed One Line.</title>
+<meta name="description" content="Compare two proposals for a missing benchmark note, then decide which guarantees are worth maintaining.">
+<style>
+:root{--paper:#f9f8f6;--ink:#1a1918;--muted:#625f59;--line:#d7d5cc;--panel:#fffefa;--a:#006d73;--b:#a43b1c;--tint:#e1f1ee;--warm:#fce9df;--mono:ui-monospace,Consolas,monospace;color-scheme:light;font:clamp(18px,1.1vw + 8px,21px)/1.65 "Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--paper:#161616;--ink:#efeeeb;--muted:#bdbab2;--line:#474540;--panel:#202020;--a:#71d9d5;--b:#ffa17e;--tint:#153b39;--warm:#46281f;color-scheme:dark}}
+*{box-sizing:border-box}body{max-width:calc(35rem + 40px);margin:auto;padding:0 20px 3rem;background:var(--paper);color:var(--ink)}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}header{justify-content:space-between;border-bottom:1px solid var(--line)}
+header,footer{padding:1rem 0;font-size:.8rem}header a{text-decoration:none}a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px;overflow-wrap:anywhere}a:hover{color:var(--a)}
+h1,h2,h3{line-height:1.14;letter-spacing:-.032em;text-wrap:balance}h1{font-size:clamp(1.85rem,5vw,2.5rem);margin:.4rem 0 1rem}h2{font-size:1.42rem;margin:2.15rem 0 .75rem}h3{font-size:1rem;margin:0}
+p{margin:.85rem 0}code{font: .88em var(--mono);overflow-wrap:anywhere}.kicker,small,.tag{font:600 .68rem/1.45 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kicker{margin:1.8rem 0 .5rem}.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.35rem 0}.pair>div{border-top:3px solid var(--a);padding-top:.55rem}.pair>div+div{border-color:var(--b)}.pair strong{display:block;font:600 1.55rem/1.4 var(--mono);color:var(--a)}.pair>div+div strong{color:var(--b)}.pair p{font-size:.84rem;line-height:1.45;margin:.25rem 0}
+figure{margin:1.35rem 0;border:1px solid var(--line);border-radius:.55rem;padding:1rem;background:var(--panel);font-size:.84rem;line-height:1.5}
+figcaption,details,footer{color:var(--muted)}figcaption{font-size:.77rem;margin-top:.8rem}summary{cursor:pointer;color:var(--ink);font-weight:600}details{font-size:.82rem;margin:1rem 0}
+button{font:inherit;font-weight:600;font-size:.76rem;line-height:1.3;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:.35rem;cursor:pointer;padding:.45rem .6rem;min-height:2.15rem}
+button:hover{border-color:var(--a)}button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px}[hidden]{display:none!important}
+.controls,.controls ul{list-style:none;margin:0;padding:0}
+.controls{margin:.65rem 0 1rem}.controls ul{margin-left:.64rem;padding-left:.85rem}
+.controls li{margin:0;position:relative;padding-top:.25rem}
+.controls ul>li:before,.controls ul>li:after{position:absolute;content:"";left:-.85rem;top:0;border-left:1.5px solid var(--line);height:100%}
+.controls ul>li:after{height:1.35rem;width:.85rem;border-bottom:1.5px solid var(--line);border-bottom-left-radius:.3rem}
+.controls ul>li:last-child:before{display:none}
+.controls button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.5rem;text-align:left;padding:.4rem .56rem;min-height:2.2rem}
+.controls button span{font:500 .68rem/1.25 var(--mono);color:var(--muted);text-align:right}
+.controls li.path>button{border-color:var(--a);background:var(--tint);color:var(--a)}
+.controls li.path>button[aria-pressed=true]{background:var(--a);color:var(--paper)}
+.controls li.path>button span{color:inherit}
+.controls ul>li.path:after{border-color:var(--a);border-width:2px}
+.controls button[aria-pressed=true]:before{content:"›";font-weight:bold}
+.controls button[aria-pressed=true] span{margin-left:auto}
+.case{border-top:1px solid var(--line);padding-top:.8rem}.case+.case{margin-top:1rem}.case>p{margin:.45rem 0 .65rem}
+#picker:not([hidden])+.examples .case{margin-top:0}
+#handoff .instructions{margin:.45rem 0}
+.chart{--label:5rem;--num:5.2rem;display:grid;grid-template-columns:var(--label) 1fr var(--num);align-items:center;margin-top:.85rem;font: .78rem/1.45 var(--mono);font-variant-numeric:tabular-nums}
+.chart .head{font:600 .72rem/1.3 "Segoe UI",system-ui,sans-serif;color:var(--muted);padding-bottom:.45rem}
+.scale{display:flex;justify-content:space-between;gap:.1rem}
+.bar{height:2.1rem;position:relative;display:flex;align-items:center;background:linear-gradient(90deg,transparent 49.8%,var(--line) 49.8% 50.2%,transparent 50.2%)}
+.bar:before{content:"";position:absolute;left:50%;height:.83rem;width:calc(var(--value) * 100% / 22);background:var(--a);border-radius:0 .12rem .12rem 0}
+.bar.loss:before{left:auto;right:50%;background:var(--b);border-radius:.12rem 0 0 .12rem}
+.bar.loss:after{content:"";position:absolute;right:calc(50% + var(--value) * 100% / 22);height:.83rem;border-right:2px solid var(--b)}
+.num{text-align:right;color:var(--a);font-weight:650}.loss+.num{color:var(--b)}
+#timings summary{margin-bottom:.65rem}#timings{margin:.85rem 0 0;border-top:1px solid var(--line);padding-top:.7rem}
+#decisions th,#decisions td{padding:.6rem .3rem;text-align:left;vertical-align:top}
+#decisions th:first-child{padding-left:0}
+@media(max-width:520px){.controls ul{margin-left:.35rem;padding-left:.53rem}.controls ul>li:before,.controls ul>li:after{left:-.53rem}.controls ul>li:after{width:.53rem}.controls button{padding:.35rem;gap:.25rem;min-height:44px}.controls button span{font-size:.63rem;max-width:4.7rem}.chart{--label:3.7rem;--num:3.7rem;font-size:.71rem}.chart .head{font-size:.65rem}#decisions th,#decisions td{padding:.52rem .18rem;overflow-wrap:anywhere}}
+@media print{#picker{display:none}#timings>*{display:block}}
+.lane{padding:.7rem .8rem;background:var(--tint);color:var(--ink);border-radius:.3rem;margin-top:.45rem}
+.lane+.lane{background:var(--warm)}.lane b{display:block;color:var(--a);font-size:.78rem}.lane+.lane b{color:var(--b)}
+.case p:last-child{margin:.85rem 0 0}table{width:100%;border-collapse:collapse;font-size:.82rem;line-height:1.45;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:.55rem .2rem}th:first-child,td:first-child{text-align:left}th{font-size:.73rem}td:last-child{font-weight:650;color:var(--a)}td.slower{color:var(--b)}
+ol{padding-left:1.25rem}li{margin:.6rem 0}li::marker{color:var(--a);font-weight:bold}footer{border-top:1px solid var(--line);margin-top:2rem}footer a{color:var(--ink)}
+@media(max-width:520px){figure{margin-inline:-.4rem;padding:.72rem}.pair{gap:.6rem}.pair strong{font-size:1.25rem}.pair small{letter-spacing:0;font-size:.64rem}th,td{padding:.52rem .13rem;font-size:.72rem}}
+@media print{.case[hidden]{display:block!important}.controls,.instructions{display:none}.case,.pair,table{break-inside:avoid}}
+@media(max-width:540px){
+ #handoff .lane{padding:.43rem .55rem}#handoff .lane b{display:inline;margin-right:.4rem}
+ #handoff .case>p{margin:.4rem 0}#handoff .controls{margin:.35rem 0 .7rem}
+ #handoff .case{padding-top:.68rem}#handoff figcaption{margin-top:.45rem}
+ #decisions,#decisions tbody,#decisions tr,#decisions th,#decisions td{display:block}
+ #decisions thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #decisions tbody tr{border-top:1px solid var(--line);padding:.7rem 0}
+ #decisions tbody :is(th,td){border:0;padding:.08rem 0;font-size:.85rem}
+ #decisions tbody td:last-child:before{content:"→ ";font-weight:400}
+}
+.scale span{flex:1;text-align:center}.scale span:first-child{text-align:left}.scale span:last-child{text-align:right}
+#rounding{break-inside:avoid;margin:1.25rem 0}
+#rounding table{table-layout:fixed}
+#rounding th{width:34%;padding-left:0}
+#rounding td{text-align:center;font:600 .85rem/1.35 var(--mono);color:var(--muted)}
+#rounding td:nth-last-child(-n+2){background:var(--warm);color:var(--b)}
+#rounding tr+tr td:nth-last-child(-n+2){background:var(--tint);color:var(--a)}
+#rounding tr+tr>*{border:0}
+#rounding tr+tr td:nth-last-child(-n+2)::before{content:"↓";display:block;line-height:1;margin-top:-.98rem;margin-bottom:.22rem;color:var(--ink)}
+#rounding+.pair{margin-top:.8rem}
+@media(max-width:520px){#rounding th{font-size:.7rem}#rounding td{font-size:.72rem;padding-inline:0}}
+</style>
+</head>
+<body>
+<header><a href="https://github.com/shihchengwei-lab"><b>shihchengwei-lab</b></a><nav aria-label="Site and page navigation"><a href="../articles/">Articles</a><a href="../portfolio/">Portfolio</a><a href="#budget">The method</a></nav></header>
+<main><article>
+<p class="kicker">Engineering notes &nbsp; / &nbsp; 04</p>
+<h1>I Withdrew a 631-Line PR. Someone Else Proposed One Line.</h1>
+<p>The bug was a missing paragraph. An AI agent could finish analyzing a benchmark, write down its observations and leave the reader looking at a page of scores with no explanation.</p>
+<p>By the time I opened my pull request, I had written code to recover from an interrupted file write.</p>
+<p>How did I get there?</p>
+<div class="pair">
+<div><small>My patch · withdrawn</small><strong>+631 / −88</strong><p>Seven files, including 240 lines of new tests. <a href="https://github.com/anthropics/skills/pull/2417/files">See the patch</a>.</p></div>
+<div><small>Another proposal · open</small><strong>+1 / −0</strong><p>One instruction in the workflow. <a href="https://github.com/anthropics/skills/pull/2425/files">Read the line</a>.</p></div>
+</div>
+<p>Both proposals addressed <a href="https://github.com/anthropics/skills/issues/2410">the same issue</a> in Anthropic’s skill-creator. The report generator left a field called <code>notes</code> empty. The viewer looked there. When a separate agent did the analysis, it wrote its observations to another file.</p>
+<p>The issue already contained a suggested edit. Tell the agent running the workflow to copy the observations into <code>notes</code> before opening the viewer. Another contributor proposed that line after I <a href="https://github.com/anthropics/skills/pull/2417#issuecomment-7842351242">withdrew my patch</a>. As of December 23, 2026, their PR is still open.</p>
+<h2>The question that cost me seven files</h2>
+<p>I asked, “Why should this depend on an agent remembering to follow an instruction?” I wanted the program to catch a missing reply before it opened the report.</p>
+<p>That left me with a deceptively simple question. What counts as a reply?</p>
+<figure id="handoff" aria-labelledby="figure-title">
+<small id="figure-title">01 &nbsp; / &nbsp; How one promise grew</small>
+<div id="picker" hidden>
+<p class="instructions">Select a safeguard to trace its dependencies.</p>
+<ul class="controls" aria-label="Responsibilities in my patch">
+<li><button data-case="note">Show the observation <span>One note</span></button>
+<ul>
+<li><button data-case="missing">Require a valid reply <span>No reply</span></button>
+<ul>
+<li><button data-case="empty">Accept an empty list <span>Empty reply</span></button></li>
+<li><button data-case="stale">Recheck the grades <span>Grades changed</span></button></li>
+<li><button data-case="skip">Allow an explicit opt-out <span>Scores only</span></button></li>
+</ul></li>
+<li><button data-case="retry">Keep two reports in sync <span>Write interrupted</span></button></li>
+</ul></li>
+</ul>
+</div>
+<div id="cases" class="examples" aria-live="polite" aria-atomic="true">
+<section class="case" id="note">
+<h3>The analyst wrote one observation</h3>
+<p>Imagine the analyst wrote “The faster run skipped two tests.”</p>
+<div class="lane"><b>One-line instruction</b>The agent copies the sentence into the report’s <code>notes</code> field.</div>
+<div class="lane"><b>My patch</b>The program copies the sentence into the same field.</div>
+<p>The reader sees the same sentence either way. What if the file never arrives?</p>
+</section>
+<section class="case" id="missing">
+<h3>The analyst never returned a file</h3>
+<p>The report starts with <code>notes: []</code>. The scores are ready.</p>
+<div class="lane"><b>One-line instruction</b>The caller decides whether to wait or show the scores alone.</div>
+<div class="lane"><b>My patch</b>Stop publication if the file for this request is missing.</div>
+<p>What if the file arrives with nothing in the list?</p>
+</section>
+<section class="case" id="empty">
+<h3>The reply contains an empty list</h3>
+<p>The agent returned <code>[]</code>. The report already contains <code>[]</code>.</p>
+<div class="lane"><b>One-line instruction</b>Copy the empty list. The reader sees scores alone.</div>
+<div class="lane"><b>My patch</b>A valid reply can contain zero observations. The check passes.</div>
+<p>Did the agent check the scores? The file can’t tell us.</p>
+</section>
+<section class="case" id="stale">
+<h3>The grades changed during analysis</h3>
+<p>A reply arrives after someone regrades a run.</p>
+<div class="lane"><b>One-line instruction</b>The caller decides whether the observations still apply.</div>
+<div class="lane"><b>My patch</b>Compare the current runs and summary with the saved ones. If they differ, reject the reply and ask for a fresh analysis.</div>
+<p>This detects a change. Which version the agent read is still unknown.</p>
+</section>
+<section class="case" id="skip">
+<h3>The reader only wants scores</h3>
+<p>Some callers run the statistics without asking for analysis.</p>
+<div class="lane"><b>One-line instruction</b>The extra sentence applies during the analyst step.</div>
+<div class="lane"><b>My patch</b>Support <code>--stats-only</code> so these callers can deliberately skip the check.</div>
+<p>An intentional skip must remain distinct from a missing reply.</p>
+</section>
+<section class="case" id="retry">
+<h3>A write stopped halfway through</h3>
+<p>The Markdown report is new. The process stopped before it could replace the JSON file.</p>
+<div class="lane"><b>One-line instruction</b>Only the JSON field the viewer reads is in scope.</div>
+<div class="lane"><b>My patch</b>Save recovery information before writing. On retry, check for later edits before restoring files.</div>
+<p>I added the second report to the scope myself.</p>
+</section>
+</div>
+<figcaption>Illustration only. The agent’s choices are hypothetical.</figcaption>
+</figure>
+<h2>What did the extra code actually prove?</h2>
+<p>Imagine two agents. One reads every score, finds nothing worth reporting and writes <code>[]</code>. The other skips the analysis and writes <code>[]</code> to the same place. <strong>Both pass my check.</strong></p>
+<p>My program could check the reply’s format and compare the current runs and summary with the snapshot. It still had to trust the agent to read the scores.</p>
+<p>I’d made it harder to lose an answer. I still couldn’t prove the agent had done the work.</p>
+<p>Recovery came from a separate choice. I wanted the observations in the Markdown report too. My patch wrote Markdown first, then JSON. A crash between writes could leave them out of sync. Retrying had to preserve any edits made since the crash.</p>
+<p>AI made it cheap for me to ask for one more safeguard. Each one would have left the project with another failure case to understand, test and maintain.</p>
+<p>I’d skipped a question. <strong>Should a missing reply prevent someone from seeing their scores?</strong></p>
+<p>I found no evidence the project wanted that rule. I withdrew the PR before any human review I could identify. I don’t know how long anyone spent reading it.</p>
+<h2>When is a passing test worth trusting?</h2>
+<p>While testing Apache TsFile, I found another check that could pass for the wrong reason. This time I could rule it out.</p>
+<p>I set a limit of 777 data points per page in Python. Opening the first file reset it to 10,000. A regression test seemed simple enough. Set the limit, open a file and check that the limit is still 777.</p>
+<p>But what if an earlier test had already opened a file? My test could pass without ever exercising the first open.</p>
+<p>In <a href="https://github.com/apache/tsfile/issues/1255#issuecomment-7866302108">my proposal</a> I also asked whether to split off an unrelated memory setting fix. <a href="https://github.com/apache/tsfile/issues/1255#issuecomment-7905416668">Colin confirmed the split</a> and asked for a fresh Python process for each initialization test.</p>
+<p>No earlier test could have opened a file in that process. I knew exactly which false pass the extra work prevented.</p>
+<p>Both <a href="https://github.com/apache/tsfile/pull/1281">the initialization fix</a> and <a href="https://github.com/apache/tsfile/pull/1282">the memory correction</a> merged. Starting a process cost the test suite a little time. What if the cost fell on everyone running a query?</p>
+<h2>How much slower can a correct query be?</h2>
+<p>In <a href="https://github.com/apache/tsfile/issues/1202#issuecomment-7867783155">another TsFile experiment</a>, I wrote four numbers using an encoding configured to round to whole numbers. Here’s what a full scan read back.</p>
+<figure id="rounding">
+<table aria-label="The four values before encoding and after decoding, in row order">
+<tbody>
+<tr><th scope="row">Written</th><td>0</td><td>0</td><td>1.25</td><td>1.25</td></tr>
+<tr><th scope="row">Read back</th><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+</tbody>
+</table>
+<figcaption>The last two values changed. Neither reads back as 1.25.</figcaption>
+</figure>
+<p>How many rows match <code>value = 1.25</code>? I expected zero. The answer depended on where I put the page break.</p>
+<div class="pair">
+<div><small>One page of four</small><strong>0 matches</strong><p>The reader checked the values.</p></div>
+<div><small>Two pages of two</small><strong>2 matches</strong><p>The reader trusted a page summary and skipped the row checks.</p></div>
+</div>
+<p>The <a href="../where-to-fix/">page summary</a> still described the original values. Give the last two rows a page of their own and the summary says every value on that page is 1.25. The reader takes its word for it.</p>
+<p>Changing how the writer computes the summary could help new files. Existing files would still carry the old summaries. A reader that checks the stored values can end up reading pages it used to skip. Which users should pay that cost, and how often?</p>
+<p>I could measure the slowdown on my machine. I couldn’t choose a representative workload for everyone. At <a href="https://github.com/apache/tsfile/issues/1202#issuecomment-7907232792">Colin’s suggestion</a>, I took the writer measurements and open questions to the <a href="https://lists.apache.org/thread/8m6404m2sn05fns591jyypo287v71wog">developer mailing list</a> and held off on a patch.</p>
+<h2>When would I ask a project to keep more code?</h2>
+<p>In vfox, a tool for switching software versions, each plugin environment compiled the same Lua startup script. I proposed compiling it once per process. Each plugin would still run its own function in its own virtual machine.</p>
+<p>One plugin’s changes to its environment must stay out of the next plugin’s. Sharing compiled code meant I had to test that boundary. Which workloads would gain enough to justify the change?</p>
+<p>Compare the last two rows. Both have 64 plugins installed. With no checks for older version filenames, vfox prepared one plugin virtual machine during activation. With 64 checks, it prepared 64.</p>
+<figure id="timing-chart" aria-labelledby="timing-title">
+<small id="timing-title">02 &nbsp; / &nbsp; Time saved at the first Bash prompt</small>
+<div class="chart">
+<div class="head">Plugins /<br>checks</div><div class="head scale" aria-hidden="true"><span>Slower</span><span>0</span><span>Faster</span></div><div class="head" style="text-align:right">Saved<br>ms</div>
+<span>1 / 0</span><span class="bar loss" aria-hidden="true" style="--value:0.035"></span><span class="num">−0.035</span>
+<span>16 / 16</span><span class="bar" aria-hidden="true" style="--value:3.967"></span><span class="num">+3.967</span>
+<span>32 / 32</span><span class="bar" aria-hidden="true" style="--value:6.352"></span><span class="num">+6.352</span>
+<span>64 / 0</span><span class="bar loss" aria-hidden="true" style="--value:0.037"></span><span class="num">−0.037</span>
+<span>64 / 64</span><span class="bar" aria-hidden="true" style="--value:10.735"></span><span class="num">+10.735</span>
+</div>
+<figcaption>Median time saved through the first prompt, 40 pairs per configuration. The two marks left of zero are small negative medians.</figcaption>
+<details id="timings">
+<summary>Show the timings and how I paired the runs</summary>
+<p>On one Ubuntu 24.04 virtual machine, I timed each new Bash process through its first prompt. The operating system caches and project links were warm. In separate instrumented runs, the first hook missed the session cache and the next hook hit it. The chart stops at the first prompt.</p>
+<p>I used 40 randomized paired blocks per configuration. “Checks” counts legacy filename registrations. No matching legacy file was present.</p>
+<table aria-label="Time to the first prompt, in milliseconds">
+<thead><tr><th scope="col">Plugins /<br>checks</th><th scope="col">Before<br>ms</th><th scope="col">After<br>ms</th><th scope="col">Paired<br>saving, ms</th></tr></thead>
+<tbody>
+<tr><th scope="row">1 / 0</th><td>7.852</td><td>7.837</td><td class="slower">−0.035</td></tr>
+<tr><th scope="row">16 / 16</th><td>19.044</td><td>15.174</td><td>+3.967</td></tr>
+<tr><th scope="row">32 / 32</th><td>29.790</td><td>23.371</td><td>+6.352</td></tr>
+<tr><th scope="row">64 / 0</th><td>7.900</td><td>7.919</td><td class="slower">−0.037</td></tr>
+<tr><th scope="row">64 / 64</th><td>49.296</td><td>38.362</td><td>+10.735</td></tr>
+</tbody></table>
+<p>The first two times are separate medians. For the last column I subtracted the patched time from the original time <em>within each pair</em>, then took the median of those differences. That’s why the sign can surprise you in the first row. The patch was slower in 27 of the 40 pairs.</p>
+<p>With 64 plugins and no checks, the patch was faster in 17 of 40 pairs. The 14th and 27th ordered differences were −0.179 and +0.094 ms. I wouldn’t infer a consistent slowdown from the −0.037 ms median.</p>
+<a href="https://github.com/version-fox/vfox/pull/975">Full benchmark and controls in PR #975</a>
+</details>
+</figure>
+<p>With 64 plugins, the patch was faster in 39 of 40 pairs with checks and 17 of 40 without. Plugin count alone was a poor guide to the payoff.</p>
+<p>The <a href="https://github.com/version-fox/vfox/issues/953#issuecomment-7829625605">maintainer asked for intermediate sizes</a>. After <a href="https://github.com/version-fox/vfox/pull/975">the patch merged</a>, they <a href="https://github.com/version-fox/vfox/issues/953#issuecomment-7941859283">cited the 16- and 32-plugin results</a>. I’d accept the extra work of testing isolation for gains like those. My benchmark can’t tell me how many people run configurations like these.</p>
+<h2 id="budget">How much complexity is worth keeping?</h2>
+<p><strong>Every added responsibility needs a benefit you can demonstrate.</strong></p>
+<table id="decisions" aria-label="Four decisions and the work each left behind">
+<thead><tr><th scope="col">Case</th><th scope="col">What was at stake?</th><th scope="col">What I did</th></tr></thead>
+<tbody>
+<tr><th scope="row">Benchmark viewer</th><td>A file check could flag a missing reply. I couldn’t justify keeping two reports in sync.</td><td>Withdrew the patch</td></tr>
+<tr><th scope="row">TsFile settings</th><td>An earlier test could hide the first-open bug.</td><td>Isolated the test and split the fixes</td></tr>
+<tr><th scope="row">TsFile queries</th><td>Correcting results could slow down reads of old files.</td><td>Shared evidence and waited</td></tr>
+<tr><th scope="row">vfox</th><td>With 64 checks, the median startup saving was 10.735 ms in my 64-plugin test.</td><td>Compiled once per process</td></tr>
+</tbody></table>
+<p>My <strong>complexity budget</strong> is how much ongoing work I can justify for that benefit. I weigh the errors a check can catch or the time a change can save against what it costs to run, test and maintain.</p>
+<p>Before asking an AI assistant what else could go wrong, I try to finish this sentence.</p>
+<p><strong>Without this change, ______ could lose ______ when ______. My evidence is ______.</strong></p>
+<ol>
+<li><strong>Name the benefit.</strong> Who avoids an error or saves time, and under what conditions?</li>
+<li><strong>Test the promise.</strong> Could a test pass for the wrong reason? Does the speedup survive a change in workload?</li>
+<li><strong>Find the owner.</strong> Who pays the cost and who agrees to maintain the change?</li>
+<li><strong>Try a smaller fix.</strong> Would an instruction, a test or a measurement suffice?</li>
+</ol>
+<p>Without the copy step, a reader could miss “The faster run skipped two tests” when the analyst’s note stayed in a file the viewer never opened.</p>
+<p>I still can’t tell you what that reader would lose if the Markdown file stayed exactly as it was.</p>
+</article></main>
+<footer><p><a href="../implicit-contracts/">Previous essay · Reconstructing an implicit contract</a> &nbsp; · &nbsp; <a href="../portfolio/#cases">Five review decisions</a></p>
+<p>I used Codex and <a href="https://github.com/shihchengwei-lab/arc-9">arc9</a> while developing and checking these changes. The decision to withdraw the patch was mine.</p></footer>
+<script>
+const panels = [...document.querySelectorAll('.case')];
+const picker = document.querySelector('#picker');
+const controls = picker.querySelector('.controls');
+const buttons = [...controls.querySelectorAll('button')];
+function select(button){
+  panels.forEach(panel => panel.hidden = panel.id !== button.dataset.case);
+  buttons.forEach(item => {
+    item.setAttribute('aria-pressed', String(item === button));
+    item.parentElement.classList.toggle('path',item.parentElement.contains(button));
+  });
+}
+for (const button of buttons){
+  button.setAttribute('aria-controls',button.dataset.case);
+  button.addEventListener('click',()=>select(button));
+}
+select(buttons[0]);
+picker.hidden=false;
+</script>
+</body></html>
