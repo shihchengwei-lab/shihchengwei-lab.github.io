@@ -73,6 +73,18 @@
 #hudi small{display:block;color:var(--muted);font-size:.85em;font-weight:500}
 #hudi .what-if{background:var(--surface)}
 #hudi figcaption{margin-top:.7rem;color:var(--muted)}
+.takeaways{list-style:none;padding:0;line-height:1.45}
+.takeaways strong{display:block}
+.takeaways li{padding-left:.8rem;border-left:3px solid var(--rule)}
+.events li:is(.stop,.release)::before{box-shadow:0 0 0 .17rem var(--surface),0 0 0 .24rem currentColor}
+.events .event-note{margin-top:.8rem;border-top:1px solid var(--rule);padding-top:.6rem;font-size:.85rem;font-weight:400;text-align:left}
+.gate small{display:block;font-size:inherit;color:var(--muted);margin:0 auto .35rem;max-width:48ch}
+.gate strong{max-width:40ch;margin:auto;text-wrap:balance}
+.review-essay .comment-example{border-left:0;padding:0;margin:1rem 0;font-size:.89rem;line-height:1.5}
+.comment-example dl{margin:0;display:grid;grid-template-columns:9em 1fr;gap:.7rem 1rem}
+.comment-example dt{font-weight:700}
+.comment-example dd{margin:0}
+@media(max-width:600px){.comment-example dl{display:block}.comment-example dd+dt{margin-top:.75rem}}
 </style>
 </head>
 <body>
@@ -88,9 +100,9 @@
     <p>Lessons from reviewing 289 open-source pull requests with AI.</p>
     <h2 id="tldr">TL;DR</h2>
     <ul class="takeaways" aria-labelledby="tldr">
-      <li>Run the same example before and after the change. If both fail, check whether the PR promises to fix that case.</li>
-      <li>Try to prove your test wrong. Follow the real system through cleanup and inspect what it leaves behind.</li>
-      <li>Test what you can. Ask the author about trade-offs only the project can settle.</li>
+      <li><strong>Did the change cause it?</strong>Run the same example on both versions.</li>
+      <li><strong>Could my test be wrong?</strong>Check what the system does next and what it leaves behind.</li>
+      <li><strong>Would my comment help?</strong>Weigh what it adds against the time it takes to read and verify.</li>
     </ul>
 
     <h2 id="workflow">Turn the AI’s claim into a test</h2>
@@ -110,20 +122,20 @@
           <tr><th scope="row">One by one</th><td><b>38</b> IDs</td><td><b>38</b> IDs</td></tr>
         </tbody>
       </table>
-      <figcaption>I turned off file interleaving for the second run (<code>max_buffer_input_shards = 1</code>). Both versions repeated the same IDs in the same order.</figcaption>
+      <figcaption><strong>The duplicates were real. The crash left me no baseline for the first 15.</strong> With file interleaving off (<code>max_buffer_input_shards = 1</code>), both versions repeated the same IDs in the same order.</figcaption>
     </figure>
-    <p>Duplicates could happen without the patch. Did it cause the first 15? The crash left me no comparison. Someone had already <a href="https://github.com/huggingface/datasets/issues/7901#issuecomment-5259935685">traced the replay</a>, so I kept the example and left the PR alone.</p>
-    <p>Had the PR promised to prevent duplicates, the second row alone would have shown a missed case.</p>
+    <p>If both versions fail, check what the PR promises. The second row would have exposed a gap in a fix for duplicates. This PR addressed a crash, and someone had already <a href="https://github.com/huggingface/datasets/issues/7901#issuecomment-5259935685">traced the replay</a>. I kept the example to myself.</p>
 
     <h2>Check the events your test leaves out</h2>
     <p>In Apache Felix, I suspected a leak when a handler returned early during shutdown. Adding <code>close()</code> made my test pass. I’d stopped watching too soon. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129">My Felix review</a></p>
     <figure class="guide-visual events" id="felix-events">
       <figcaption>When was the service released?</figcaption>
-      <div><strong>My test</strong><ol><li>Handle late <code>ADDED</code></li><li class="stop">Test ends</li></ol></div>
-      <div><strong>Unit test</strong><ol><li>Handle late <code>ADDED</code></li><li>Handle <code>REMOVED</code> for the same object</li><li class="release">Release service</li></ol></div>
+      <div><strong>My test</strong><ol><li>Handle late <code>ADDED</code></li><li class="stop">Test ends here</li></ol></div>
+      <div><strong><a href="https://github.com/apache/felix-dev/blob/22f4f3f622b7a22c5beb597fbe4a73644be3e3e3/dependencymanager/org.apache.felix.dependencymanager/test/test/FELIX6886_LateAddedServiceTest.java#L106-L114">Unit test</a></strong><ol><li>Handle late <code>ADDED</code></li><li>Handle <code>REMOVED</code> for the same object</li><li class="release">Release service</li></ol></div>
       <div><strong>Real tracker</strong><ol><li>Queue <code>ADDED</code></li><li>Close tracker and handle <code>REMOVED</code> immediately</li><li class="release">Release service</li><li>Run queued <code>ADDED</code></li></ol></div>
+      <p class="event-note">My test left out <code>REMOVED</code>. In the <a href="https://github.com/apache/felix-dev/blob/22f4f3f622b7a22c5beb597fbe4a73644be3e3e3/dependencymanager/org.apache.felix.dependencymanager.itest.api/src/org/apache/felix/dm/itest/api/FELIX6886_LateServiceEventTest.java#L34-L41">sequence the author describes</a>, the tracker releases the service before the queued <code>ADDED</code> runs.</p>
     </figure>
-    <p>The author supplied the missing event in the unit test. The real tracker sequence follows the author’s explanation. The integration test checked that every acquisition had a matching release on that path. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Author’s tests</a> · <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up</a></p>
+    <p>The <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">author’s unit test</a> adds the missing event. The <a href="https://github.com/apache/felix-dev/blob/22f4f3f622b7a22c5beb597fbe4a73644be3e3e3/dependencymanager/org.apache.felix.dependencymanager.itest.api/src/org/apache/felix/dm/itest/api/FELIX6886_LateServiceEventTest.java#L204-L208">integration test</a> checks that the tracker obtained the service at least once and that the release count matched the acquisition count. It doesn’t assert the order of events. <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7223386005">My follow-up</a></p>
 
     <p>Track one object from acquisition through shutdown. Compare the events in your test with those the real component sends, then rerun with that component if you can.</p>
 
@@ -142,33 +154,46 @@
       <figcaption>Checking only the error would let the middle case pass. A project member reran the statement after the fix and checked that the table stayed empty. <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix</a></figcaption>
     </figure>
 
-    <h2>Decide which questions to send</h2>
+    <h2>Would my comment help?</h2>
     <figure class="guide-visual decision" id="review-decision">
-      <figcaption>What can a test settle?</figcaption>
+      <figcaption>What can I settle with a test?</figcaption>
       <div class="branches">
         <div><b>Kafka</b><strong>Check the outcome.</strong>Do the indexes stay open after shutdown?</div>
-        <div><b>Pinot</b><strong>Show both risks.</strong>Tests can reveal repeated or skipped records. The project decides where to resume.</div>
+        <div><b>Pinot</b><strong>Show the trade-off.</strong>Start too far back and you may replay records. Start too far ahead and you may skip them.</div>
       </div>
-      <div class="gate"><strong>Can the author act on what I found?</strong></div>
-      <div class="outcomes"><span><b>Yes</b> Share the test or ask about the choice.</span><span><b>No</b> Keep the notes.</span></div>
+      <div class="gate">
+        <small>Read the thread first. Look for a decision you could clarify or a round of testing you could save.</small>
+        <strong>Is what I’d add worth the author’s time to read and verify?</strong>
+      </div>
+      <div class="outcomes"><span><b>Yes</b>Share the test or ask about the choice.</span><span><b>No</b>Keep the notes.</span></div>
     </figure>
-    <p><strong>Kafka.</strong> Shutdown cancelled deletion of an evicted entry. Cleanup searched a cache that no longer held it. I asked who closed its indexes if the next restore failed. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7008198647">My Kafka review</a></p>
-    <p>I could have kept a reference to the indexes, forced the restore to fail before deletion and checked the indexes after shutdown. The author confirmed the leak and added a regression test. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7015714823">Author’s fix and test</a></p>
-    <p><strong>Pinot.</strong> A user wanted to move data between clusters without offsets. My test showed the upload worked, but repair needed a position to resume reading. <a href="https://github.com/apache/pinot/issues/20396">Original migration request</a> · <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7223673877">My Pinot review and test</a></p>
-    <p>Starting at the earliest position could replay records. Starting at the latest could skip them. The author chose to pause repair for that partition, leaving the choice to the operator while other partitions continued. <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7229459595">Author’s reasoning</a> · <a href="https://github.com/apache/pinot/commit/51ef06e40b5f2b61d53a69b85ee4a9d6cdd3584e">Change and tests</a></p>
+    <p>Remember row 56? Someone had already traced the replay. My test gave the author no new reason to change the patch.</p>
+    <p><strong>Kafka.</strong> Shutdown cancelled deletion of an evicted entry. Cleanup couldn’t find it in the cache. <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7008198647">I asked</a> who would close its indexes if the next restore failed. I could have held a reference, forced that failure and checked after shutdown. The author <a href="https://github.com/apache/kafka/pull/24292#issuecomment-7015714823">confirmed the leak and added a regression test</a>.</p>
+    <p><strong>Pinot.</strong> A user wanted to <a href="https://github.com/apache/pinot/issues/20396">move data between clusters without offsets</a>. <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7223673877">My test</a> showed that upload succeeded but repair failed. Starting at the earliest position could replay records. Starting at the latest could skip them. The author <a href="https://github.com/apache/pinot/pull/20399#issuecomment-7229459595">left that choice to the operator</a> and <a href="https://github.com/apache/pinot/commit/51ef06e40b5f2b61d53a69b85ee4a9d6cdd3584e">paused repair for just that partition</a>.</p>
 
     <h2 id="before-posting">Write a comment the author can use</h2>
-    <p>Give the author a way to repeat the result, the reason it matters for this change and the decision you still need. Here’s how I’d phrase the Pinot question today.</p>
-    <blockquote>In a controller test, I uploaded a segment with both offsets missing. The upload returned HTTP 200 and marked the segment <code>ONLINE</code>. Partition repair then failed while parsing the missing offset and created no successor segment. Should repair skip this partition until an operator supplies a position? Picking either end of the stream risks replaying or losing records.</blockquote>
+    <p>Here’s how I’d phrase the Pinot question today.</p>
+    <blockquote class="comment-example">
+      <dl>
+        <dt>What I tested</dt>
+        <dd>In a controller test, I uploaded a segment with both offsets missing.</dd>
+        <dt>What happened</dt>
+        <dd>The upload returned HTTP 200 and marked the segment <code>ONLINE</code>. Partition repair then failed while parsing the missing offset and created no successor segment.</dd>
+        <dt>Why it matters</dt>
+        <dd>Picking either end of the stream risks replaying or losing records.</dd>
+        <dt>What I’m asking</dt>
+        <dd>Should repair skip this partition until an operator supplies a position?</dd>
+      </dl>
+    </blockquote>
 
     <h2>Where these examples came from</h2>
+    <p>By December 14, 2026, I’d reviewed 289 PRs with Codex. I posted feedback on 86.</p>
     <figure class="review-chart" aria-label="Of 289 reviews, 86 had public feedback and 203 had no comment.">
       <div class="review-bar" aria-hidden="true"></div>
       <figcaption><span><b>86</b> with feedback</span><span><b>203</b> without a comment</span></figcaption>
     </figure>
-    <p>As of December 14, 2026, I’d reviewed 289 PRs with Codex and commented on 86. At the time, I counted 60 where an author or maintainer confirmed the behavior or took action, including documenting a limitation. The 203 without a comment include clean reviews and findings like row 56. The live portfolio now separates explicit responses from later changes that match a report.</p>
+    <p>At the time, I counted 60 PRs where an author or maintainer confirmed the behavior or took action. The 203 without a comment include clean reviews and findings like row 56.</p>
     <p>I chose the projects and which findings to post. These counts can’t tell you how often Codex was right or how a reviewer working alone would have done.</p>
-    <p>I used arc9 for an independent first pass and tried Quota Karma on the last five reviews. It lets you save a finding and its test without drafting a public comment.</p>
   </article>
   <a class="essay-feature" href="./where-to-fix/">
     <small>You’ve confirmed the bug. Where can the code still tell the two cases apart?</small><br>
@@ -181,7 +206,9 @@
     <a href="./portfolio/#reviews"><strong>Review portfolio</strong><span id="latest">Browse the latest review records and original discussions.</span></a>
   </section>
   <details class="review-patterns further-reading">
-    <summary>More examples and sources</summary>
+    <summary>How I counted the reviews, more examples and sources</summary>
+    <p>The 60 included cases where a maintainer documented a limitation. The live portfolio now separates explicit responses from later changes that match a report.</p>
+    <p>I used arc9 for an independent first pass and tried Quota Karma on the last five reviews. It lets you save a finding and its test without drafting a public comment.</p>
     <p>In the <a href="https://github.com/shihchengwei-lab/quota-karma/blob/v0.1.0/docs/statistics.md">first 284 reviews</a>, I commented on 85 PRs. The evidence supported a finding on 64 of those 85 (75.3%). Four rested on my own reproductions alone.</p>
     <p>Of the five reviews I ran with Quota Karma, I posted on just one, <a href="https://github.com/sympy/sympy/pull/31746#issuecomment-7683246436">a SymPy change</a> where two examples showed the solver returning invalid answers in one case and losing valid ones in the other.</p>
     <h2>1. Give the shortcut two inputs it can’t tell apart.</h2>
