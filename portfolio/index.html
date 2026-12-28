@@ -6,7 +6,7 @@
 <link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="description" content="I reviewed 323 open-source PRs and commented on 103. Contributors acted on or confirmed my feedback on 63. I list 10 matching changes separately as inferred adoption.">
+<meta name="description" content="I reviewed 367 open-source PRs and commented on 113. Contributors acted on or confirmed my feedback on 66. I list 12 matching changes separately as inferred adoption.">
 <title>Verified AI Findings for Open-Source Maintainers | shihchengwei-lab</title>
 <link rel="canonical" href="https://shihchengwei-lab.github.io/portfolio/">
 <meta property="og:type" content="website">
@@ -70,13 +70,13 @@
     <p class="eyebrow">Open-source review portfolio</p>
     <h1>I verify AI findings before they reach <span>open-source maintainers.</span></h1>
     <p class="intro">In Apache Hudi, I showed how two rows with the same key slipped past a duplicate check. After the fix, a project member reran my example. Hudi rejected the write and left the table empty.</p>
-    <p class="intro">I reviewed <span data-total="all">323</span> pull requests and posted feedback on <span data-total="public">103</span>. On <span data-total="direct">63</span> of those PRs, contributors explicitly confirmed what I reported or acted on my feedback. On <span data-total="inferred">10</span> others, a later change matched my report, but I can’t tell whether my comment prompted it.</p>
-    <div class="hero-actions"><a class="button" href="#cases">Read the five selected cases</a></div>
+    <p class="intro">I reviewed <span data-total="all">367</span> pull requests and posted feedback on <span data-total="public">113</span>. On <span data-total="direct">66</span> of those PRs, contributors explicitly confirmed what I reported or acted on my feedback. On <span data-total="inferred">12</span> others, a later change matched my report, but I can’t tell whether my comment prompted it.</p>
+    <div class="hero-actions"><a class="button" href="#cases">Read the six selected cases</a></div>
     <div class="stats" aria-label="Review outcome summary">
-      <div><strong><span data-total="all">323</span></strong><p>Pull requests reviewed</p></div>
-      <div><strong><span data-total="public">103</span></strong><p>PRs with public feedback</p></div>
-      <div><strong><span data-total="direct">63</span> <small>of <span data-total="public">103</span></small></strong><p>Directly confirmed or acted on</p></div>
-      <div><strong><span data-total="inferred">10</span> <small>of <span data-total="public">103</span></small></strong><p>Inferred adoption</p></div>
+      <div><strong><span data-total="all">367</span></strong><p>Pull requests reviewed</p></div>
+      <div><strong><span data-total="public">113</span></strong><p>PRs with public feedback</p></div>
+      <div><strong><span data-total="direct">66</span> <small>of <span data-total="public">113</span></small></strong><p>Directly confirmed or acted on</p></div>
+      <div><strong><span data-total="inferred">12</span> <small>of <span data-total="public">113</span></small></strong><p>Inferred adoption</p></div>
     </div>
   </div>
 </header>
@@ -109,6 +109,19 @@
         <div class="case-links">
           <a href="https://github.com/langgenius/dify/pull/46310#issuecomment-6981994924">My comment · #46310</a>
           <a href="https://github.com/langgenius/dify/pull/46310#issuecomment-6992254631">Author’s response · #46310</a>
+        </div>
+      </article>
+      <article class="case" id="hudi-21460">
+        <p class="eyebrow">Apache Hudi · Author reproduced and fixed</p>
+        <h3>Updating one record brought back an old version of another.</h3>
+        <dl>
+          <dt>Finding</dt><dd>After a delete and a fresh write, a reader could still return the original row. The trigger was a partial update to a different key in the same file group.</dd>
+          <dt>Evidence</dt><dd>I isolated four operations and tested the merge logic locally. The PR author replayed them on a Spark table and saw the old value <code>a</code> where the new value <code>c</code> should have appeared.</dd>
+          <dt>Outcome</dt><dd>The author changed how the reader tracks deletes and added regression tests for both the table and the merge logic.</dd>
+        </dl>
+        <div class="case-links">
+          <a href="https://github.com/apache/hudi/pull/21460#issuecomment-8121228013">My four-step example · #21460</a>
+          <a href="https://github.com/apache/hudi/pull/21460#issuecomment-8142185215">Author’s reproduction and fix</a>
         </div>
       </article>
       <article class="case">
@@ -161,25 +174,30 @@
     <h2 id="tsfile-title">Apache TsFile reset a setting on the first file open</h2>
     <p class="section-intro">In a fresh Python process, I set the page limit to 777 points. Opening the first file reset it to 10,000. My patch initializes the defaults when the configuration is created, so the first open preserves the user’s choice. Apache TsFile <a href="https://github.com/apache/tsfile/pull/1281">merged #1281</a> on December 22, 2026.</p>
   </section>
+  <section class="section" id="arrow-go-2046" aria-labelledby="time32-title">
+    <p class="eyebrow">A bug I reported · Outside the review count</p>
+    <h2 id="time32-title">Arrow Go accepted a 50-day interval as less than seven hours</h2>
+    <p class="section-intro">Adding 49 or 51 days to a time of day returned an error. Adding 50 days to 09:00 silently returned <code>15:57:12.704</code>. I traced the difference to a 64-bit duration converted to 32 bits before the range check. In a three-row batch, the wrong time appeared between two correct results, all marked valid. <a href="https://github.com/apache/arrow-go/issues/2046">See the reproducer and controls in #2046</a>.</p>
+  </section>
   <section class="section" id="reviews" aria-labelledby="review-title" tabindex="-1">
-    <p class="eyebrow">December 25, 2026 snapshot</p>
-    <h2 id="review-title">All <span data-total="all">323</span> reviews</h2>
+    <p class="eyebrow">December 29, 2026 snapshot</p>
+    <h2 id="review-title">All <span data-total="all">367</span> reviews</h2>
     <p class="section-intro">Each row links to the PR and any public feedback.</p>
     <!-- After changing review rows, run python tools/portfolio_stats.py. -->
     <figure class="flow" id="outcomes">
       <figcaption>Adopting a test counts as action even if it rules out the bug. A matching fix alone doesn’t prove my feedback prompted it.<span id="filter-hint" hidden>Filter all reviews by outcome. Select again to clear it.</span></figcaption>
-      <div class="split"><span class="group"><b data-total="public">103</b> with public feedback</span><span class="group"><b data-total="quiet">220</b> without comment</span></div>
-      <div class="meter" aria-hidden="true"><i style="flex:103"></i><i style="flex:220"></i></div>
+      <div class="split"><span class="group"><b data-total="public">113</b> with public feedback</span><span class="group"><b data-total="quiet">254</b> without comment</span></div>
+      <div class="meter" aria-hidden="true"><i style="flex:113"></i><i style="flex:254"></i></div>
       <ul aria-label="Outcomes for PRs with public feedback">
-        <li><span class="group"><b data-total="direct">63</b><strong>Direct confirmation or action</strong></span>
+        <li><span class="group"><b data-total="direct">66</b><strong>Direct confirmation or action</strong></span>
           <ul>
-            <li><span class="group"><b data-total="acted">54</b>Acted on feedback</span></li>
+            <li><span class="group"><b data-total="acted">57</b>Acted on feedback</span></li>
             <li><span class="group"><b data-total="confirmed">9</b>Confirmed behavior only</span></li>
           </ul>
         </li>
-        <li><span class="group"><b data-total="inferred">10</b>Inferred adoption</span></li>
+        <li><span class="group"><b data-total="inferred">12</b>Inferred adoption</span></li>
         <li><span class="group"><b data-total="independent">3</b>Independent evidence</span></li>
-        <li><span class="group"><b data-total="pending">12</b>Follow-up pending</span></li>
+        <li><span class="group"><b data-total="pending">17</b>Follow-up pending</span></li>
         <li><span class="group"><b data-total="closed">15</b>Closed without confirmation</span></li>
       </ul>
     </figure>
@@ -190,7 +208,7 @@
     <p class="section-intro"><strong>Inferred adoption.</strong> A later fix or test matched my exact case, and I found no earlier report of it. The connection is uncertain. For example, on <a href="https://github.com/ClickHouse/ClickHouse/pull/135384#discussion_r4733030902">ClickHouse #135384</a>, a bot also reported the problem after my comment and before the fix.</p>
     <p class="section-intro">I list independent evidence separately when someone else documented or fixed the same issue without a clear link to my review.</p>
     <p class="section-intro"><strong>Follow-up pending.</strong> I’m still tracking the outcome. <strong>Closed without confirmation.</strong> I stopped tracking the case without enough evidence to confirm it.</p>
-    <p class="section-intro">I used <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a>, the open-source tool I built for this workflow, for 35 reviews in December 2026, including 29 with v0.2.0 and one with v0.2.1. The <a href="https://github.com/shihchengwei-lab/quota-karma/blob/v0.1.0/docs/statistics.md">earlier study of 284 reviews</a> measured technical evidence, including my own reproductions.</p>
+    <p class="section-intro">I used <a href="https://github.com/shihchengwei-lab/quota-karma">Quota Karma</a>, the open-source tool I built for this workflow, to track review decisions and the evidence behind them. The <a href="https://github.com/shihchengwei-lab/quota-karma/blob/v0.1.0/docs/statistics.md">earlier study of 284 reviews</a> measured technical evidence, including my own reproductions.</p>
     </details>
     <div class="directory">
       <form role="search" id="filters" aria-label="Filter the review index" hidden>
@@ -204,10 +222,25 @@
           <span id="shortcut-help"><kbd>j</kbd> / <kbd>k</kbd> to move between rows. <kbd>/</kbd> to search.</span>
         </p>
       </form>
-      <p class="count" id="count" role="status" tabindex="-1">323 of 323 reviews match</p>
+      <p class="count" id="count" role="status" tabindex="-1">367 of 367 reviews match</p>
       <table id="commented-reviews" aria-label="Reviews with public comments">
         <thead><tr><th scope="col">Pull request</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
         <tbody>
+<tr data-project="apache/hudi" data-status="direct">
+  <td><a class="pr" href="https://github.com/apache/hudi/pull/21460">Apache Hudi <span>#21460</span></a></td>
+  <td><span class="status direct">Feedback adopted</span></td>
+  <td><a href="https://github.com/apache/hudi/pull/21460#issuecomment-8121228013" aria-label="Review comment on Apache Hudi #21460">Review comment</a> &middot; <a href="https://github.com/apache/hudi/pull/21460#issuecomment-8142185215">Author reply</a> &middot; <a href="https://github.com/apache/hudi/commit/afa4a61c69c959fb9ebba40be7e777f8e923c5a8">Follow-up commit</a></td>
+</tr>
+<tr data-project="pytest-dev/pytest" data-status="direct">
+  <td><a class="pr" href="https://github.com/pytest-dev/pytest/pull/15769">pytest <span>#15769</span></a></td>
+  <td><span class="status direct">Feedback adopted</span></td>
+  <td><a href="https://github.com/pytest-dev/pytest/pull/15769#issuecomment-8112839713" aria-label="Review comment on pytest #15769">Review comment</a> &middot; <a href="https://github.com/pytest-dev/pytest/pull/15769#issuecomment-8119922345">Author reply</a> &middot; <a href="https://github.com/pytest-dev/pytest/commit/53a544262a8a557f15571e346502474a603765c5">Follow-up commit</a></td>
+</tr>
+<tr data-project="apache/parquet-java" data-status="direct">
+  <td><a class="pr" href="https://github.com/apache/parquet-java/pull/4100">Apache Parquet Java <span>#4100</span></a></td>
+  <td><span class="status direct">Feedback adopted</span></td>
+  <td><a href="https://github.com/apache/parquet-java/pull/4100#issuecomment-8110963583" aria-label="Review comment on Apache Parquet Java #4100">Review comment</a> &middot; <a href="https://github.com/apache/parquet-java/pull/4100#issuecomment-8114855788">Author reply</a> &middot; <a href="https://github.com/apache/parquet-java/commit/f0222c417193b28f91c16103c2ce1ebf51787cbe">Follow-up commit</a></td>
+</tr>
 <tr data-project="apache/tsfile-extras" data-status="direct">
   <td><a class="pr" href="https://github.com/apache/tsfile-extras/pull/1">Apache TsFile Extras <span>#1</span></a></td>
   <td><span class="status direct">Feedback adopted</span></td>
@@ -518,6 +551,16 @@
   <td><span class="status direct">Test adopted · leak ruled out</span></td>
   <td><a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7215186129" aria-label="Review comment on Apache Felix #606">Review comment</a> &middot; <a href="https://github.com/apache/felix-dev/pull/606#issuecomment-7222478477">Response</a> &middot; <a href="https://github.com/apache/felix-dev/commit/22f4f3f622b7a22c5beb597fbe4a73644be3e3e3">Test</a></td>
 </tr>
+<tr data-project="clickhouse/clickhouse" data-status="inferred">
+  <td><a class="pr" href="https://github.com/ClickHouse/ClickHouse/pull/147334">ClickHouse <span>#147334</span></a></td>
+  <td><span class="status inferred">Inferred adoption</span></td>
+  <td><a href="https://github.com/ClickHouse/ClickHouse/pull/147334#issuecomment-8120016496" aria-label="Review comment on ClickHouse #147334">Review comment</a> &middot; <a href="https://github.com/ClickHouse/ClickHouse/commit/dad1eb148536da4a1429eb9620c24569cc140da2">Matching change</a></td>
+</tr>
+<tr data-project="apache/datafusion" data-status="inferred">
+  <td><a class="pr" href="https://github.com/apache/datafusion/pull/28754">Apache DataFusion <span>#28754</span></a></td>
+  <td><span class="status inferred">Inferred adoption</span></td>
+  <td><a href="https://github.com/apache/datafusion/pull/28754#issuecomment-8112538905" aria-label="Review comment on Apache DataFusion #28754">Review comment</a> &middot; <a href="https://github.com/apache/datafusion/commit/2c34da5e9f53351151288f80aa80be6138715c74">Matching change</a></td>
+</tr>
 <tr data-project="apache/kafka" data-status="inferred">
   <td><a class="pr" href="https://github.com/apache/kafka/pull/24500">Apache Kafka <span>#24500</span></a></td>
   <td><span class="status inferred">Inferred adoption</span></td>
@@ -592,6 +635,31 @@
   <td><a class="pr" href="https://github.com/allenai/open-instruct/pull/2400">Ai2 Open Instruct <span>#2400</span></a></td>
   <td><span class="status closed">Closed without confirmation</span></td>
   <td><a href="https://github.com/allenai/open-instruct/pull/2400#issuecomment-7893598583" aria-label="Review comment on Ai2 Open Instruct #2400">Review comment</a></td>
+</tr>
+<tr data-project="apache/arrow-rs" data-status="pending">
+  <td><a class="pr" href="https://github.com/apache/arrow-rs/pull/12864">Apache Arrow Rust <span>#12864</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/apache/arrow-rs/pull/12864#issuecomment-8153649686" aria-label="Review comment on Apache Arrow Rust #12864">Review comment</a></td>
+</tr>
+<tr data-project="apache/arrow-rs" data-status="pending">
+  <td><a class="pr" href="https://github.com/apache/arrow-rs/pull/12948">Apache Arrow Rust <span>#12948</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/apache/arrow-rs/pull/12948#issuecomment-8149624279" aria-label="Review comment on Apache Arrow Rust #12948">Review comment</a></td>
+</tr>
+<tr data-project="apache/tsfile-extras" data-status="pending">
+  <td><a class="pr" href="https://github.com/apache/tsfile-extras/pull/4">Apache TsFile Extras <span>#4</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/apache/tsfile-extras/pull/4#issuecomment-8116837380" aria-label="Review comment on Apache TsFile Extras #4">Review comment</a></td>
+</tr>
+<tr data-project="prometheus/prometheus" data-status="pending">
+  <td><a class="pr" href="https://github.com/prometheus/prometheus/pull/21007">Prometheus <span>#21007</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/prometheus/prometheus/pull/21007#issuecomment-8115080615" aria-label="Review comment on Prometheus #21007">Review comment</a></td>
+</tr>
+<tr data-project="apache/pulsar" data-status="pending">
+  <td><a class="pr" href="https://github.com/apache/pulsar/pull/29519">Apache Pulsar <span>#29519</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/apache/pulsar/pull/29519#issuecomment-8111439062" aria-label="Review comment on Apache Pulsar #29519">Review comment</a></td>
 </tr>
 <tr data-project="apache/iceberg" data-status="pending">
   <td><a class="pr" href="https://github.com/apache/iceberg/pull/19124">Apache Iceberg <span>#19124</span></a></td>
@@ -726,10 +794,180 @@
         </tbody>
       </table>
       <details class="quiet-reviews" id="quiet-reviews">
-        <summary>No comment (<span id="quiet-count">220</span>)</summary>
+        <summary>No comment (<span id="quiet-count">254</span>)</summary>
         <table aria-label="Reviews without public comments">
           <thead><tr><th scope="col">Pull request</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
           <tbody>
+<tr data-project="apache/arrow-go" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-go/pull/2038">Apache Arrow Go <span>#2038</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-go" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-go/pull/2039">Apache Arrow Go <span>#2039</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/tsfile" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/tsfile/pull/1322">Apache TsFile <span>#1322</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/tsfile" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/tsfile/pull/1312">Apache TsFile <span>#1312</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/tsfile" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/tsfile/pull/1295">Apache TsFile <span>#1295</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/tsfile" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/tsfile/pull/1297">Apache TsFile <span>#1297</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="nodejs/node" data-status="quiet">
+  <td><a class="pr" href="https://github.com/nodejs/node/pull/68497">Node.js <span>#68497</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="pydantic/pydantic-ai" data-status="quiet">
+  <td><a class="pr" href="https://github.com/pydantic/pydantic-ai/pull/20394">Pydantic AI <span>#20394</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="grafana/grafana" data-status="quiet">
+  <td><a class="pr" href="https://github.com/grafana/grafana/pull/141184">Grafana <span>#141184</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="microsoft/winml-cli" data-status="quiet">
+  <td><a class="pr" href="https://github.com/microsoft/winml-cli/pull/1661">Microsoft WinML CLI <span>#1661</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-rs" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-rs/pull/12927">Apache Arrow Rust <span>#12927</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/spark" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/spark/pull/61743">Apache Spark <span>#61743</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/spark" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/spark/pull/61825">Apache Spark <span>#61825</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/datafusion" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/datafusion/pull/28744">Apache DataFusion <span>#28744</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-go" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-go/pull/2011">Apache Arrow Go <span>#2011</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/datafusion" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/datafusion/pull/28733">Apache DataFusion <span>#28733</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow/pull/56382">Apache Arrow <span>#56382</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/datafusion" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/datafusion/pull/28743">Apache DataFusion <span>#28743</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-go" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-go/pull/2012">Apache Arrow Go <span>#2012</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-go" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-go/pull/2009">Apache Arrow Go <span>#2009</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-rs" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-rs/pull/12930">Apache Arrow Rust <span>#12930</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-go" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-go/pull/2013">Apache Arrow Go <span>#2013</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/tsfile" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/tsfile/pull/1309">Apache TsFile <span>#1309</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="prometheus/prometheus" data-status="quiet">
+  <td><a class="pr" href="https://github.com/prometheus/prometheus/pull/21048">Prometheus <span>#21048</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/spark" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/spark/pull/61868">Apache Spark <span>#61868</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-go" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-go/pull/2016">Apache Arrow Go <span>#2016</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/datafusion" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/datafusion/pull/28762">Apache DataFusion <span>#28762</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-rs" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-rs/pull/12918">Apache Arrow Rust <span>#12918</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/tsfile" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/tsfile/pull/1314">Apache TsFile <span>#1314</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/arrow-go" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/arrow-go/pull/1988">Apache Arrow Go <span>#1988</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/datafusion" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/datafusion/pull/28789">Apache DataFusion <span>#28789</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/datafusion" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/datafusion/pull/28785">Apache DataFusion <span>#28785</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/tsfile" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/tsfile/pull/1308">Apache TsFile <span>#1308</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/datafusion" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/datafusion/pull/28780">Apache DataFusion <span>#28780</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
 <tr data-project="nvidia-nemo/automodel" data-status="quiet">
   <td><a class="pr" href="https://github.com/nvidia-nemo/automodel/pull/5404">NVIDIA NeMo AutoModel <span>#5404</span></a></td>
   <td><span class="status quiet">No comment</span></td>
