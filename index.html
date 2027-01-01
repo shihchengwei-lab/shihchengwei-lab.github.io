@@ -9,7 +9,7 @@
 <meta name="google-site-verification" content="W1dE5_fyTxUAzvA2rSfyXtRws6l-Tx2MtWUem3G_gtU">
 <script>
   // Bookmarks made before the portfolio moved to its own page.
-  const portfolioAnchors = new Set(["cases", "cases-title", "dify", "dify-title", "patterns", "patterns-title", "arc9-title", "reviews", "review-title", "filters", "query", "project", "outcome", "shortcut-toggle", "shortcut-help", "count", "commented-reviews", "quiet-reviews", "quiet-count", "empty"]);
+  const portfolioAnchors = new Set(["contributions", "merged", "history", "superset", "cases", "cases-title", "dify", "dify-title", "patterns", "patterns-title", "arc9-title", "reviews", "review-title", "filters", "query", "project", "outcome", "shortcut-toggle", "shortcut-help", "count", "commented-reviews", "quiet-reviews", "quiet-count", "empty"]);
   const guideAnchors = new Set(["portfolio-link", "essay", "essay-title", "tldr", "workflow", "datasets", "felix-events", "hudi", "review-decision", "before-posting", "tools", "tools-heading", "latest"]);
   function followOldBookmark() {
     if (portfolioAnchors.has(location.hash.slice(1))) {
@@ -21,11 +21,11 @@
   followOldBookmark();
   addEventListener("hashchange", followOldBookmark);
 </script>
-<title>shihchengwei-lab · Open-source code review</title>
+<title>shihchengwei-lab · Open-source contributions and code review</title>
 <link rel="canonical" href="https://shihchengwei-lab.github.io/">
-<meta name="description" content="How I test AI findings in open-source code. Read the articles, explore the review evidence or try the tools.">
+<meta name="description" content="Explore my merged patches and code reviews in Apache TsFile, Hudi and other open-source projects.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="shihchengwei-lab · Open-source code review">
+<meta property="og:title" content="shihchengwei-lab · Open-source contributions and code review">
 <meta property="og:url" content="https://shihchengwei-lab.github.io/">
 <link rel="stylesheet" href="./site.css?v=essay2">
 <style>
@@ -58,12 +58,12 @@ h1{font-size:clamp(2rem,6vw,3.3rem);letter-spacing:-.045em;max-width:14em;line-h
   <a href="https://github.com/shihchengwei-lab">GitHub ↗</a>
 </header>
 <main class="wrap" id="main" tabindex="-1">
-  <h1>Open-source code review</h1>
-  <p class="intro">I use AI to spot possible bugs. Then I test the same example before and after a change to see what actually broke.</p>
-  <a class="feature" href="./articles/verify-ai-findings/">How to verify AI-generated code review findings →</a>
+  <h1>Open-source contributions and code review</h1>
+  <p class="intro">I contribute fixes and performance improvements to projects like Apache TsFile and Hudi. I also review other people’s code and test suspected bugs before reporting them.</p>
+  <a class="feature" href="./portfolio/#contributions">See my merged patches →</a>
   <nav class="directory" aria-label="Site navigation">
-    <a href="./articles/"><small>01</small><strong>Articles</strong><span>See how I test a suspected bug and decide where to fix it.</span></a>
-    <a href="./portfolio/"><small>02</small><strong>Portfolio</strong><span>Explore six cases, search the full review history and read the maintainers’ replies.</span></a>
+    <a href="./portfolio/"><small>01</small><strong>Portfolio</strong><span>Browse my merged PRs, code reviews and maintainers’ replies.</span></a>
+    <a href="./articles/"><small>02</small><strong>Articles</strong><span>See how I verify AI findings and decide where to fix a bug.</span></a>
     <a href="./projects/"><small>03</small><strong>Projects</strong><span>Try the tools I use to review changes with Codex and keep track of the evidence.</span></a>
   </nav>
 </main>

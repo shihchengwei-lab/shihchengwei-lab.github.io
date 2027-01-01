@@ -6,16 +6,31 @@
 <link rel="icon" href="../favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <meta name="theme-color" content="#f9f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
-<meta name="description" content="I reviewed 378 open-source PRs and commented on 115. Contributors acted on or confirmed my feedback on 70. I list 12 matching changes separately as inferred adoption.">
-<title>Verified AI Findings for Open-Source Maintainers | shihchengwei-lab</title>
+<meta name="description" content="Explore 13 of my merged PRs across 8 open-source projects and 391 code reviews. Contributors confirmed or acted on 75 of my 121 public reviews.">
+<title>Open-source contributions and code review | shihchengwei-lab</title>
 <link rel="canonical" href="https://shihchengwei-lab.github.io/portfolio/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Open-Source Code Review Portfolio">
+<meta property="og:title" content="Open-source contributions and code review">
 <meta property="og:url" content="https://shihchengwei-lab.github.io/portfolio/">
 <meta property="og:image" content="https://shihchengwei-lab.github.io/portfolio-preview.png">
 <meta property="og:image:alt" content="Open-source code review: Is the bug real?">
 <link rel="stylesheet" href="../site.css?v=6f72cb1f">
 <style>
+  #history h3 { margin: 1rem 0 .3rem; }
+  #history .hero-actions { margin-bottom: .75rem; }
+  #history a[aria-current] { color: var(--ink); text-decoration-thickness: 2px; }
+  #history .keyboard-tools { margin-top: .65rem; }
+  #history, #contributions, #cases { scroll-margin-top: 1rem; }
+  #patch-filters { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto; }
+  #patches th:first-child { width: 32%; }
+  #patches th:nth-child(2) { width: 47%; }
+  .patch { font-weight: 700; }
+  .patch span { color: var(--muted); font: 400 .84em/1.3 var(--mono); white-space: nowrap; }
+  @media (max-width: 600px) {
+    #patch-filters { grid-template-columns: minmax(0, 1fr); }
+    #patches th:nth-child(2) { width: 42%; }
+    #patches time { font-size: .77rem; }
+  }
   .case dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem .85rem; margin: .55rem 0 .25rem; font-size: .9rem; }
   .case dt { font-weight: 650; }
   .case dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
@@ -65,24 +80,54 @@
   <div class="wrap">
     <div class="topbar">
       <a class="handle" href="../">shihchengwei-lab</a>
-      <nav aria-label="Site and page navigation"><a href="../articles/">Articles</a><a href="../projects/">Projects</a><a href="#cases">Selected cases</a><a href="#reviews">All reviews</a></nav>
+      <nav aria-label="Site and page navigation"><a href="../articles/">Articles</a><a href="../projects/">Projects</a><a href="#contributions">Patches</a><a href="#cases">Reviews</a><a href="#history">History</a></nav>
     </div>
-    <p class="eyebrow">Open-source review portfolio</p>
-    <h1>I verify AI findings before they reach <span>open-source maintainers.</span></h1>
-    <p class="intro">In Apache Hudi, I showed how two rows with the same key slipped past a duplicate check. After the fix, a project member reran my example. Hudi rejected the write and left the table empty.</p>
-    <p class="intro">I reviewed <span data-total="all">378</span> pull requests and posted feedback on <span data-total="public">115</span>. On <span data-total="direct">70</span> of those PRs, contributors explicitly confirmed what I reported or acted on my feedback. On <span data-total="inferred">12</span> others, a later change matched my report, but I can’t tell whether my comment prompted it.</p>
-    <div class="hero-actions"><a class="button" href="#cases">Read the six selected cases</a></div>
-    <div class="stats" aria-label="Review outcome summary">
-      <div><strong><span data-total="all">378</span></strong><p>Pull requests reviewed</p></div>
-      <div><strong><span data-total="public">115</span></strong><p>PRs with public feedback</p></div>
-      <div><strong><span data-total="direct">70</span> <small>of <span data-total="public">115</span></small></strong><p>Directly confirmed or acted on</p></div>
-      <div><strong><span data-total="inferred">12</span> <small>of <span data-total="public">115</span></small></strong><p>Inferred adoption</p></div>
+    <p class="eyebrow">Open-source portfolio</p>
+    <h1>I contribute patches and <span>review code.</span></h1>
+    <p class="intro">Apache TsFile merged my patch to speed up reads into pandas. In Apache Superset, a contributor revised a patch after I showed it added rows to a report. I use AI to help write code and run tests.</p>
+    <div class="hero-actions"><a class="button" href="#contributions">See my merged work</a><a class="button" href="#cases">Read my reviews</a></div>
+    <div class="stats" aria-label="Contribution and review summary">
+      <div><strong><span data-total="merged">13</span></strong><p>Merged PRs I authored</p></div>
+      <div><strong><span data-total="projects">8</span></strong><p>External projects</p></div>
+      <div><strong><span data-total="all">391</span></strong><p>PRs I reviewed</p></div>
+      <div><strong><span data-total="direct">75</span> <small>of <span data-total="public">121</span></small></strong><p>Public reviews confirmed or acted on</p></div>
     </div>
   </div>
 </header>
 <main class="wrap" id="main" tabindex="-1">
+  <section class="section" id="contributions" aria-labelledby="contributions-title" tabindex="-1">
+    <p class="eyebrow">Selected contributions</p>
+    <h2 id="contributions-title">Merged pull requests</h2>
+    <div class="cases">
+      <article class="case">
+        <p class="eyebrow">Apache TsFile · Merged</p>
+        <h3>A million-row read went from 556 ms to 130 ms.</h3>
+        <p>I grouped Arrow batches before converting them to pandas. On a local test with four devices and three selected columns, the same read ran 4.30× as fast. Selecting all columns, including tags, showed no consistent gain.</p>
+        <div class="case-links"><a href="https://github.com/apache/tsfile/pull/1344">My pull request · #1344</a></div>
+      </article>
+      <article class="case">
+        <p class="eyebrow">Apache Hudi · Merged</p>
+        <h3>Decimal decoding allocated 32 bytes per value, down from 160.</h3>
+        <p>I decoded compact Parquet decimals directly from the byte buffer in seven Flink adapters. In a local benchmark, allocation fell 80% for DECIMAL(9,2) and DECIMAL(18,2). Higher-precision values kept the original path.</p>
+        <div class="case-links"><a href="https://github.com/apache/hudi/pull/21490">My pull request · #21490</a></div>
+      </article>
+      <article class="case" id="tsfile-1281">
+        <p class="eyebrow">Apache TsFile · Merged</p>
+        <h3 id="tsfile-title">Opening a file reset a user’s page limit.</h3>
+        <p>I set the page limit to 777 points in a fresh Python process. Opening the first file reset it to 10,000. My patch sets the defaults when the configuration is created, so opening the file preserves the setting.</p>
+        <div class="case-links"><a href="https://github.com/apache/tsfile/pull/1281">My pull request · #1281</a></div>
+      </article>
+      <article class="case">
+        <p class="eyebrow">vfox · Merged</p>
+        <h3>Switching versions triggered an unnecessary scan.</h3>
+        <p>I skipped listing installed versions when a plugin had no PreUse hook. With 64 installed versions, median switch time fell from 4.10 ms to 3.23 ms over 180 runs per build on Linux. With two versions, the difference was negligible.</p>
+        <div class="case-links"><a href="https://github.com/version-fox/vfox/pull/1313">My pull request · #1313</a></div>
+      </article>
+    </div>
+    <p class="hero-actions"><a class="button" href="#merged">Browse all <span data-total="merged">13</span> merged PRs →</a></p>
+  </section>
   <section class="section" id="cases" aria-labelledby="cases-title" tabindex="-1">
-    <p class="eyebrow">Selected cases</p>
+    <p class="eyebrow">Selected code reviews</p>
     <h2 id="cases-title">When I comment, when I’m wrong, and when I stay silent</h2>
     <div class="cases">
       <article class="case">
@@ -96,6 +141,19 @@
         <div class="case-links">
           <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7136160884">My comment · #20895</a>
           <a href="https://github.com/apache/hudi/pull/20895#issuecomment-7213494208">Result after the fix · #20895</a>
+        </div>
+      </article>
+      <article class="case" id="superset">
+        <p class="eyebrow">Apache Superset · Author added regression tests</p>
+        <h3>The total was right, but two stores appeared in the wrong regions.</h3>
+        <dl>
+          <dt>Finding</dt><dd>A pivot table turned two stores in two regions into four combinations. Filling blanks with zero made the extra pairs look like stores with no sales.</dd>
+          <dt>Evidence</dt><dd>I compared the same 20 records before and after the patch. The result grew from 21 rows and 23 columns to 401 rows and 403 columns. Both totals were 20.</dd>
+          <dt>Decision</dt><dd>I shared a two-row example. The author separated totals from detail grouping and added tests with and without zero filling.</dd>
+        </dl>
+        <div class="case-links">
+          <a href="https://github.com/apache/superset/pull/49062#issuecomment-8269968304">My reproduction · #49062</a>
+          <a href="https://github.com/apache/superset/pull/49062#issuecomment-8273299635">Author’s fix and test results</a>
         </div>
       </article>
       <article class="case" id="dify" aria-labelledby="dify-title">
@@ -166,38 +224,115 @@
       </article>
     </div>
     <p class="hero-actions" id="patterns">
+      <a class="button" href="#reviews">Explore all <span data-total="all">391</span> reviews →</a>
       <a class="button" id="patterns-title" href="../articles/verify-ai-findings/"><span id="arc9-title">Read the technical article <span aria-hidden="true">→</span> Hudi test results and the Felix event timeline</span></a>
     </p>
   </section>
-  <section class="section" id="tsfile-1281" aria-labelledby="tsfile-title">
-    <p class="eyebrow">A patch I submitted · Outside the review count</p>
-    <h2 id="tsfile-title">Apache TsFile reset a setting on the first file open</h2>
-    <p class="section-intro">In a fresh Python process, I set the page limit to 777 points. Opening the first file reset it to 10,000. My patch initializes the defaults when the configuration is created, so the first open preserves the user’s choice. Apache TsFile <a href="https://github.com/apache/tsfile/pull/1281">merged #1281</a> on December 22, 2026.</p>
-  </section>
   <section class="section" id="arrow-go-2046" aria-labelledby="time32-title">
-    <p class="eyebrow">A bug I reported · Outside the review count</p>
+    <p class="eyebrow">Bug investigation · Reported upstream</p>
     <h2 id="time32-title">Arrow Go accepted a 50-day interval as less than seven hours</h2>
     <p class="section-intro">Adding 49 or 51 days to a time of day returned an error. Adding 50 days to 09:00 silently returned <code>15:57:12.704</code>. I traced the difference to a 64-bit duration converted to 32 bits before the range check. In a three-row batch, the wrong time appeared between two correct results, all marked valid. <a href="https://github.com/apache/arrow-go/issues/2046">See the reproducer and controls in #2046</a>.</p>
   </section>
-  <section class="section" id="reviews" aria-labelledby="review-title" tabindex="-1">
-    <p class="eyebrow">December 29, 2026 snapshot</p>
-    <h2 id="review-title">All <span data-total="all">378</span> reviews</h2>
-    <p class="section-intro">Each row links to the PR and any public feedback.</p>
+  <section class="section" id="history" aria-labelledby="history-title" tabindex="-1">
+    <p class="eyebrow">January 1, 2027 snapshot</p>
+    <h2 id="history-title">Complete history</h2>
+    <nav aria-label="History by role" class="hero-actions">
+      <a class="button" href="#merged">My merged PRs (<span data-total="merged">13</span>)</a>
+      <a class="button" href="#reviews">My reviews (<span data-total="all">391</span>)</a>
+    </nav>
+    <p class="keyboard-tools" hidden>
+      <a id="jump" href="#count">Jump to results</a>
+      <button id="shortcut-toggle" type="button" aria-pressed="true">Keyboard shortcuts</button>
+      <span id="shortcut-help"><kbd>j</kbd> / <kbd>k</kbd> to move between rows. <kbd>/</kbd> to search.</span>
+    </p>
+    <section id="merged" aria-labelledby="merged-title" tabindex="-1">
+      <h3 id="merged-title">My merged pull requests</h3>
+      <p class="section-intro">Public PRs I authored in other projects, ordered by merge date.</p>
+      <div class="directory">
+        <form role="search" id="patch-filters" aria-label="Filter merged pull requests" hidden>
+          <label>Find a PR<input id="patch-query" type="search" aria-keyshortcuts="/" placeholder="Project, change, #number or URL" autocomplete="off"></label>
+          <label>Project<select id="patch-project"><option value="">All projects</option></select></label>
+          <button type="reset">Clear filters</button>
+        </form>
+        <p class="count" id="patch-count" role="status" tabindex="-1"></p>
+        <table id="patches" aria-label="Merged contributions">
+          <thead><tr><th scope="col">Pull request</th><th scope="col">Change</th><th scope="col">Merged (UTC)</th></tr></thead>
+          <tbody>
+<tr data-repo="apache/tsfile">
+  <td><a class="patch" href="https://github.com/apache/tsfile/pull/1344">Apache TsFile <span>#1344</span></a></td>
+  <td>Group Arrow batches for pandas reads</td><td><time datetime="2027-01-01">2027-01-01</time></td>
+</tr>
+<tr data-repo="apache/hudi">
+  <td><a class="patch" href="https://github.com/apache/hudi/pull/21490">Apache Hudi <span>#21490</span></a></td>
+  <td>Decode compact Parquet decimals in place</td><td><time datetime="2026-12-31">2026-12-31</time></td>
+</tr>
+<tr data-repo="version-fox/vfox">
+  <td><a class="patch" href="https://github.com/version-fox/vfox/pull/1313">vfox <span>#1313</span></a></td>
+  <td>Skip a version scan when PreUse is absent</td><td><time datetime="2026-12-30">2026-12-30</time></td>
+</tr>
+<tr data-repo="version-fox/vfox">
+  <td><a class="patch" href="https://github.com/version-fox/vfox/pull/1268">vfox <span>#1268</span></a></td>
+  <td>Preserve PowerShell profile encoding</td><td><time datetime="2026-12-30">2026-12-30</time></td>
+</tr>
+<tr data-repo="apache/tsfile">
+  <td><a class="patch" href="https://github.com/apache/tsfile/pull/1281">Apache TsFile <span>#1281</span></a></td>
+  <td>Preserve settings on first file open</td><td><time datetime="2026-12-22">2026-12-22</time></td>
+</tr>
+<tr data-repo="docker/buildx">
+  <td><a class="patch" href="https://github.com/docker/buildx/pull/4311">Docker Buildx <span>#4311</span></a></td>
+  <td>Test local cache export and import</td><td><time datetime="2026-12-22">2026-12-22</time></td>
+</tr>
+<tr data-repo="apache/tsfile">
+  <td><a class="patch" href="https://github.com/apache/tsfile/pull/1282">Apache TsFile <span>#1282</span></a></td>
+  <td>Keep the memory limit when changing the increment</td><td><time datetime="2026-12-21">2026-12-21</time></td>
+</tr>
+<tr data-repo="version-fox/vfox">
+  <td><a class="patch" href="https://github.com/version-fox/vfox/pull/975">vfox <span>#975</span></a></td>
+  <td>Compile the Lua preload once per process</td><td><time datetime="2026-12-18">2026-12-18</time></td>
+</tr>
+<tr data-repo="envoyproxy/envoy">
+  <td><a class="patch" href="https://github.com/envoyproxy/envoy/pull/50128">Envoy <span>#50128</span></a></td>
+  <td>Explain tracing sampling precedence</td><td><time datetime="2026-12-17">2026-12-17</time></td>
+</tr>
+<tr data-repo="version-fox/vfox">
+  <td><a class="patch" href="https://github.com/version-fox/vfox/pull/965">vfox <span>#965</span></a></td>
+  <td>Avoid loading plugins twice in vfox current</td><td><time datetime="2026-12-16">2026-12-16</time></td>
+</tr>
+<tr data-repo="istio/istio.io">
+  <td><a class="patch" href="https://github.com/istio/istio.io/pull/17980">Istio <span>#17980</span></a></td>
+  <td>Explain ztunnel xDS counters</td><td><time datetime="2026-12-16">2026-12-16</time></td>
+</tr>
+<tr data-repo="apache/eventmesh-site">
+  <td><a class="patch" href="https://github.com/apache/eventmesh-site/pull/269">Apache EventMesh <span>#269</span></a></td>
+  <td>Document the JDBC source and sink</td><td><time datetime="2026-12-15">2026-12-15</time></td>
+</tr>
+<tr data-repo="neul-labs/fast-axolotl">
+  <td><a class="patch" href="https://github.com/neul-labs/fast-axolotl/pull/12">Fast Axolotl <span>#12</span></a></td>
+  <td>Keep JSON and JSONL columns aligned</td><td><time datetime="2026-12-14">2026-12-14</time></td>
+</tr>
+          </tbody>
+        </table>
+        <p id="patch-empty" class="empty" hidden>No contributions match these filters.</p>
+      </div>
+    </section>
+    <section id="reviews" aria-labelledby="review-title" tabindex="-1">
+    <h3 id="review-title">All <span data-total="all">391</span> reviews</h3>
+    <p class="section-intro">I posted feedback on <span data-total="public">121</span> PRs. Contributors confirmed my findings or acted on <span data-total="direct">75</span> of them. I track matching fixes without direct confirmation separately.</p>
     <!-- After changing review rows, run python tools/portfolio_stats.py. -->
     <figure class="flow" id="outcomes">
       <figcaption>Adopting a test counts as action even if it rules out the bug. A matching fix alone doesn’t prove my feedback prompted it.<span id="filter-hint" hidden>Filter all reviews by outcome. Select again to clear it.</span></figcaption>
-      <div class="split"><span class="group"><b data-total="public">115</b> with public feedback</span><span class="group"><b data-total="quiet">263</b> without comment</span></div>
-      <div class="meter" aria-hidden="true"><i style="flex:115"></i><i style="flex:263"></i></div>
+      <div class="split"><span class="group"><b data-total="public">121</b> with public feedback</span><span class="group"><b data-total="quiet">270</b> without comment</span></div>
+      <div class="meter" aria-hidden="true"><i style="flex:121"></i><i style="flex:270"></i></div>
       <ul aria-label="Outcomes for PRs with public feedback">
-        <li><span class="group"><b data-total="direct">70</b><strong>Direct confirmation or action</strong></span>
+        <li><span class="group"><b data-total="direct">75</b><strong>Direct confirmation or action</strong></span>
           <ul>
-            <li><span class="group"><b data-total="acted">61</b>Acted on feedback</span></li>
+            <li><span class="group"><b data-total="acted">66</b>Acted on feedback</span></li>
             <li><span class="group"><b data-total="confirmed">9</b>Confirmed behavior only</span></li>
           </ul>
         </li>
         <li><span class="group"><b data-total="inferred">12</b>Inferred adoption</span></li>
         <li><span class="group"><b data-total="independent">3</b>Independent evidence</span></li>
-        <li><span class="group"><b data-total="pending">15</b>Follow-up pending</span></li>
+        <li><span class="group"><b data-total="pending">16</b>Follow-up pending</span></li>
         <li><span class="group"><b data-total="closed">15</b>Closed without confirmation</span></li>
       </ul>
     </figure>
@@ -216,20 +351,45 @@
         <label>Project<select id="project"><option value="">All projects</option></select></label>
         <label>Outcome<select id="outcome"><option value="">All outcomes</option><option value="public">With public feedback</option><option value="direct">Direct confirmation or action</option><option value="acted">Acted on feedback</option><option value="confirmed">Confirmed behavior only</option><option value="inferred">Inferred adoption</option><option value="independent">Independent evidence</option><option value="pending">Follow-up pending</option><option value="closed">Closed without confirmation</option><option value="quiet">No comment</option></select></label>
         <button type="reset">Clear filters</button>
-        <p class="keyboard-tools">
-          <a href="#count">Jump to results</a>
-          <button id="shortcut-toggle" type="button" aria-pressed="true">Keyboard shortcuts</button>
-          <span id="shortcut-help"><kbd>j</kbd> / <kbd>k</kbd> to move between rows. <kbd>/</kbd> to search.</span>
-        </p>
       </form>
-      <p class="count" id="count" role="status" tabindex="-1">378 of 378 reviews match</p>
+      <p class="count" id="count" role="status" tabindex="-1">391 of 391 reviews match</p>
       <table id="commented-reviews" aria-label="Reviews with public comments">
         <thead><tr><th scope="col">Pull request</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
         <tbody>
-<tr data-project="apache/paimon" data-status="pending">
-  <td><a class="pr" href="https://github.com/apache/paimon/pull/12368">Apache Paimon <span>#12368</span></a></td>
+<tr data-project="apache/seatunnel" data-status="pending">
+  <td><a class="pr" href="https://github.com/apache/seatunnel/pull/14560">Apache SeaTunnel <span>#14560</span></a></td>
   <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/apache/paimon/pull/12368#issuecomment-8189848240" aria-label="Review comment on Apache Paimon #12368">Review comment</a></td>
+  <td><a href="https://github.com/apache/seatunnel/pull/14560#issuecomment-8270438382" aria-label="Review comment on Apache SeaTunnel #14560">Review comment</a></td>
+</tr>
+<tr data-project="apache/superset" data-status="direct">
+  <td><a class="pr" href="https://github.com/apache/superset/pull/49062">Apache Superset <span>#49062</span></a></td>
+  <td><span class="status direct">Feedback adopted</span></td>
+  <td><a href="https://github.com/apache/superset/pull/49062#issuecomment-8269968304" aria-label="Review comment on Apache Superset #49062">Review comment</a> &middot; <a href="https://github.com/apache/superset/pull/49062#issuecomment-8273299635">Author reply</a></td>
+</tr>
+<tr data-project="apache/tsfile" data-status="pending">
+  <td><a class="pr" href="https://github.com/apache/tsfile/pull/1341">Apache TsFile <span>#1341</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/apache/tsfile/pull/1341#issuecomment-8259682073" aria-label="Review comment on Apache TsFile #1341">Review comment</a></td>
+</tr>
+<tr data-project="delta-io/delta" data-status="pending">
+  <td><a class="pr" href="https://github.com/delta-io/delta/pull/8625">Delta Lake <span>#8625</span></a></td>
+  <td><span class="status pending">Follow-up pending</span></td>
+  <td><a href="https://github.com/delta-io/delta/pull/8625#issuecomment-8258333989" aria-label="Review comment on Delta Lake #8625">Review comment</a></td>
+</tr>
+<tr data-project="version-fox/vfox" data-status="direct">
+  <td><a class="pr" href="https://github.com/version-fox/vfox/pull/1273">vfox <span>#1273</span></a></td>
+  <td><span class="status direct">Feedback adopted</span></td>
+  <td><a href="https://github.com/version-fox/vfox/pull/1273#issuecomment-8203974849" aria-label="Review comment on vfox #1273">Review comment</a> &middot; <a href="https://github.com/version-fox/vfox/pull/1273#issuecomment-8275729220">Author reply</a></td>
+</tr>
+<tr data-project="apache/paimon" data-status="direct">
+  <td><a class="pr" href="https://github.com/apache/paimon/pull/12404">Apache Paimon <span>#12404</span></a></td>
+  <td><span class="status direct">Feedback adopted</span></td>
+  <td><a href="https://github.com/apache/paimon/pull/12404#issuecomment-8203407947" aria-label="Review comment on Apache Paimon #12404">Review comment</a> &middot; <a href="https://github.com/apache/paimon/pull/12404#issuecomment-8248602438">Maintainer reply</a></td>
+</tr>
+<tr data-project="apache/paimon" data-status="direct">
+  <td><a class="pr" href="https://github.com/apache/paimon/pull/12368">Apache Paimon <span>#12368</span></a></td>
+  <td><span class="status direct">Feedback adopted</span></td>
+  <td><a href="https://github.com/apache/paimon/pull/12368#issuecomment-8189848240" aria-label="Review comment on Apache Paimon #12368">Review comment</a> &middot; <a href="https://github.com/apache/paimon/pull/12368#issuecomment-8201924044">Author reply</a></td>
 </tr>
 <tr data-project="apache/hudi" data-status="direct">
   <td><a class="pr" href="https://github.com/apache/hudi/pull/21474">Apache Hudi <span>#21474</span></a></td>
@@ -666,10 +826,10 @@
   <td><span class="status pending">Follow-up pending</span></td>
   <td><a href="https://github.com/prometheus/prometheus/pull/21007#issuecomment-8115080615" aria-label="Review comment on Prometheus #21007">Review comment</a></td>
 </tr>
-<tr data-project="apache/pulsar" data-status="pending">
+<tr data-project="apache/pulsar" data-status="direct">
   <td><a class="pr" href="https://github.com/apache/pulsar/pull/29519">Apache Pulsar <span>#29519</span></a></td>
-  <td><span class="status pending">Follow-up pending</span></td>
-  <td><a href="https://github.com/apache/pulsar/pull/29519#issuecomment-8111439062" aria-label="Review comment on Apache Pulsar #29519">Review comment</a></td>
+  <td><span class="status direct">Feedback adopted</span></td>
+  <td><a href="https://github.com/apache/pulsar/pull/29519#issuecomment-8111439062" aria-label="Review comment on Apache Pulsar #29519">Review comment</a> &middot; <a href="https://github.com/apache/pulsar/pull/29519#issuecomment-8260115900">Author reply</a> &middot; <a href="https://github.com/apache/pulsar/pull/29519#issuecomment-8261628645">Follow-up</a></td>
 </tr>
 <tr data-project="apache/iceberg" data-status="pending">
   <td><a class="pr" href="https://github.com/apache/iceberg/pull/19124">Apache Iceberg <span>#19124</span></a></td>
@@ -804,10 +964,45 @@
         </tbody>
       </table>
       <details class="quiet-reviews" id="quiet-reviews">
-        <summary>No comment (<span id="quiet-count">263</span>)</summary>
+        <summary>No comment (<span id="quiet-count">270</span>)</summary>
         <table aria-label="Reviews without public comments">
           <thead><tr><th scope="col">Pull request</th><th scope="col">Outcome</th><th scope="col">Evidence</th></tr></thead>
           <tbody>
+<tr data-project="apache/shardingsphere" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/shardingsphere/pull/40765">Apache ShardingSphere <span>#40765</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/shardingsphere" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/shardingsphere/pull/40758">Apache ShardingSphere <span>#40758</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/parquet-java" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/parquet-java/pull/4174">Apache Parquet Java <span>#4174</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/parquet-java" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/parquet-java/pull/4161">Apache Parquet Java <span>#4161</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/calcite" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/calcite/pull/5611">Apache Calcite <span>#5611</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/paimon" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/paimon/pull/12430">Apache Paimon <span>#12430</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
+<tr data-project="apache/paimon" data-status="quiet">
+  <td><a class="pr" href="https://github.com/apache/paimon/pull/12405">Apache Paimon <span>#12405</span></a></td>
+  <td><span class="status quiet">No comment</span></td>
+  <td><span aria-label="No public comment">—</span></td>
+</tr>
 <tr data-project="apache/paimon" data-status="quiet">
   <td><a class="pr" href="https://github.com/apache/paimon/pull/12357">Apache Paimon <span>#12357</span></a></td>
   <td><span class="status quiet">No comment</span></td>
@@ -2128,6 +2323,7 @@
       </details>
       <p class="empty" id="empty" hidden>No reviews match these filters.</p>
     </div>
+    </section>
   </section>
 </main>
 <footer>
@@ -2137,6 +2333,64 @@
   </div>
 </footer>
 <script>
+  const historyPanel = document.querySelector("#history");
+  const mergedPanel = document.querySelector("#merged");
+  const reviewPanel = document.querySelector("#reviews");
+  const patchForm = document.querySelector("#patch-filters");
+  const patchQuery = document.querySelector("#patch-query");
+  const patchProject = document.querySelector("#patch-project");
+  const patchTable = document.querySelector("#patches");
+  const patches = Array.from(patchTable.tBodies[0].rows, row => ({
+    row, link: row.querySelector(".patch"), project: row.dataset.repo,
+    search: (row.textContent + " " + row.dataset.repo).toLowerCase()
+  }));
+  const repos = new Map(patches.map(p => [p.project, p.link.firstChild.textContent.trim()]));
+  for (const [key, label] of [...repos].sort((a,b) => a[1].localeCompare(b[1]))) {
+    patchProject.add(new Option(label, key));
+  }
+  function updatePatches() {
+    const matchesQuery = searchMatcher(patchQuery.value);
+    let count = 0;
+    for (const patch of patches) {
+      patch.row.hidden = (patchProject.value && patchProject.value !== patch.project) || !matchesQuery(patch);
+      if (!patch.row.hidden) count++;
+    }
+    document.querySelector("#patch-count").textContent = count + " of " + patches.length + " merged PRs match";
+    patchTable.hidden = count === 0;
+    document.querySelector("#patch-empty").hidden = count > 0;
+  }
+  patchForm.addEventListener("submit", event => event.preventDefault());
+  patchForm.addEventListener("reset", event => {
+    event.preventDefault();
+    patchProject.value = patchQuery.value = "";
+    updatePatches();
+  });
+  patchProject.addEventListener("change", updatePatches);
+  patchQuery.addEventListener("input", updatePatches);
+  patchQuery.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !event.isComposing) {
+      patchQuery.value = "";
+      updatePatches();
+    }
+  });
+  patchForm.hidden = false;
+  document.querySelector(".keyboard-tools").hidden = false;
+  function selectHistory() {
+    const target = document.getElementById(location.hash.slice(1));
+    const showPatches = target === historyPanel || mergedPanel.contains(target);
+    document.querySelector("#jump").hash = showPatches ? "#patch-count" : "#count";
+    mergedPanel.hidden = !showPatches;
+    reviewPanel.hidden = showPatches;
+    for (const link of historyPanel.querySelectorAll("nav a")) {
+      if (link.hash === (showPatches ? "#merged" : "#reviews")) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    if (target === mergedPanel || target === reviewPanel) {
+      historyPanel.scrollIntoView();
+      historyPanel.focus({preventScroll: true});
+    }
+  }
+  window.addEventListener("hashchange", selectHistory);
   const form = document.querySelector("#filters");
   const query = document.querySelector("#query");
   const project = document.querySelector("#project");
@@ -2154,7 +2408,7 @@
     ["Test adopted · leak ruled out", "acted"],
     ["Behavior confirmed", "confirmed"]
   ]);
-  const reviews = Array.from(document.querySelectorAll("tbody tr"), row => {
+  const reviews = Array.from(document.querySelectorAll("#reviews tbody tr"), row => {
     const { project: repository, status } = row.dataset;
     const link = row.querySelector(".pr");
     if (!projectNames.has(repository)) {
@@ -2190,19 +2444,23 @@
 
   let quietOpenBeforeFiltering = null;
 
+  function searchMatcher(value) {
+    const search = value.toLowerCase().trim();
+    const prPath = search.match(/^(?:https?:\/\/)?github\.com(\/[^/?#\s]+\/[^/?#\s]+\/pull\/\d+)(?:[/?#]\S*)?$/)?.[1];
+    const terms = search.split(/\s+/).filter(Boolean);
+    return item => prPath ? item.link.pathname.toLowerCase() === prPath : terms.every(term => item.search.includes(term));
+  }
   function updateResults() {
     for (const button of groupButtons) {
       button.setAttribute("aria-pressed", String(button.querySelector("[data-total]").dataset.total === outcome.value));
     }
-    const search = query.value.toLowerCase().trim();
-    const prPath = search.match(/^(?:https?:\/\/)?github\.com(\/[^/?#\s]+\/[^/?#\s]+\/pull\/\d+)(?:[/?#]\S*)?$/)?.[1];
-    const terms = search.split(/\s+/).filter(Boolean);
+    const matchesQuery = searchMatcher(query.value);
     let commentedMatches = 0;
     let quietMatches = 0;
     for (const review of reviews) {
       const matches = (!project.value || review.project === project.value) &&
         (!outcome.value || review.groups.includes(outcome.value)) &&
-        (prPath ? review.link.pathname.toLowerCase() === prPath : terms.every(term => review.search.includes(term)));
+        matchesQuery(review);
       review.row.hidden = !matches;
       if (!matches) continue;
       if (review.status === "quiet") quietMatches += 1;
@@ -2213,7 +2471,7 @@
     commented.hidden = commentedMatches === 0;
     quiet.hidden = quietMatches === 0;
     quietCount.textContent = quietMatches;
-    if (terms.length || project.value || outcome.value) {
+    if (query.value.trim() || project.value || outcome.value) {
       quietOpenBeforeFiltering ??= quiet.open;
       if (quietMatches) quiet.open = true;
     } else if (quietOpenBeforeFiltering !== null) {
@@ -2244,8 +2502,10 @@
     const enabled = shortcutToggle.getAttribute("aria-pressed") !== "true";
     shortcutToggle.setAttribute("aria-pressed", String(enabled));
     shortcutHelp.hidden = !enabled;
-    if (enabled) query.setAttribute("aria-keyshortcuts", "/");
-    else query.removeAttribute("aria-keyshortcuts");
+    for (const field of [query, patchQuery]) {
+      if (enabled) field.setAttribute("aria-keyshortcuts", "/");
+      else field.removeAttribute("aria-keyshortcuts");
+    }
   });
   document.addEventListener("keydown", event => {
     if (shortcutToggle.getAttribute("aria-pressed") !== "true") return;
@@ -2256,11 +2516,11 @@
 
     if (key === "/") {
       event.preventDefault();
-      query.focus();
+      (mergedPanel.hidden ? query : patchQuery).focus();
       return;
     }
 
-    const visible = reviews.filter(({ row, status }) => !row.hidden && (status !== "quiet" || quiet.open));
+    const visible = (mergedPanel.hidden ? reviews : patches).filter(({ row, status }) => !row.hidden && (status !== "quiet" || quiet.open));
     if (!visible.length) return;
     event.preventDefault();
     const current = visible.findIndex(({ row }) => row.contains(document.activeElement));
@@ -2271,6 +2531,8 @@
   });
   form.hidden = false;
   enableOutcomeFilters();
+  updatePatches();
+  selectHistory();
   updateResults();
 </script>
 <script>

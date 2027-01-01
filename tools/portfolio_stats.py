@@ -1,4 +1,4 @@
-"""Refresh portfolio/index.html from its review rows. Use --check to detect stale totals."""
+"""Refresh portfolio/index.html from its contribution and review rows. Use --check to detect stale totals."""
 import argparse
 from collections import Counter
 import json
@@ -39,6 +39,18 @@ def render(html):
             label = re.search(r'class="status direct">([^<]+)<', row)[1].strip()
             totals[labels[label]] += 1
 
+    patches = re.findall(r'<tr data-repo="([^"]+)">\s*<td><a class="patch" href="([^"]+)"', html)
+    if not patches or len(patches) != html.count('class="patch"'):
+        raise ValueError("Check contribution row markup")
+    for repo, url in patches:
+        url = url.lower()
+        if not re.fullmatch(r'https://github\.com/' + re.escape(repo) + r'/pull/\d+', url):
+            raise ValueError(f"Contribution repository mismatch: {url}")
+        if url in seen or repo.startswith('shihchengwei-lab/'):
+            raise ValueError(f"Duplicate or personal PR: {url}")
+        seen.add(url)
+    totals["merged"] = len(patches)
+    totals["projects"] = len({repo for repo, _ in patches})
     totals["all"] = len(rows)
     totals["public"] = len(rows) - totals["quiet"]
     if totals["direct"] != totals["acted"] + totals["confirmed"]:
@@ -60,9 +72,9 @@ def render(html):
     replace(r'(id="count" role="status" tabindex="-1">).*?( reviews match)',
             f'{len(rows)} of {len(rows)}')
     replace(r'(<meta name="description" content=").*?(">)',
-            f'I reviewed {len(rows)} open-source PRs and commented on {totals["public"]}. '
-            f'Contributors acted on or confirmed my feedback on {totals["direct"]}. '
-            f'I list {totals["inferred"]} matching changes separately as inferred adoption.')
+            f'Explore {totals["merged"]} of my merged PRs across {totals["projects"]} open-source projects '
+            f'and {totals["all"]} code reviews. Contributors confirmed or acted on '
+            f'{totals["direct"]} of my {totals["public"]} public reviews.')
     return html
 
 
